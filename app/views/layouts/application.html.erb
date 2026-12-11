@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html class="h-full">
+  <head>
+    <title><%= content_for(:title) || "Super Pixel" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Super Pixel">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-full bg-slate-950 text-slate-100 antialiased">
+    <header class="border-b border-slate-800">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+        <%= link_to "Super Pixel", root_path, class: "text-lg font-semibold tracking-tight" %>
+
+        <div class="flex items-center gap-4 text-sm">
+          <% if user_signed_in? %>
+            <span class="text-slate-400">
+              <%= current_user.name %>
+              <span class="text-slate-600">/</span>
+              <%= current_user.role.humanize %>
+            </span>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete,
+                  class: "rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:border-slate-500 hover:text-white" %>
+          <% else %>
+            <%= link_to "Sign in", new_user_session_path,
+                  class: "rounded-lg bg-emerald-500 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-400" %>
+          <% end %>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-5 py-10">
+      <% if notice.present? %>
+        <p class="mb-6 rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm text-emerald-300"><%= notice %></p>
+      <% end %>
+
+      <% if alert.present? %>
+        <p class="mb-6 rounded-xl border border-amber-800 bg-amber-950 px-4 py-3 text-sm text-amber-300"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>
