@@ -8,6 +8,7 @@ module Consensus
       config = policy.merged_config
       @weights = config.fetch("weights")
       @hard_stops = config.fetch("hard_stops")
+      @hard_stop_warnings = config.fetch("hard_stop_warnings", [])
       @thresholds = config.fetch("thresholds")
       @fail_modes = config.fetch("fail_modes")
     end
@@ -53,7 +54,7 @@ module Consensus
       end
 
       points = points_for(outcome, weight)
-      hard_stop = outcome == "failed" && @hard_stops.include?(layer_key)
+      hard_stop = hard_stop?(layer_key, outcome)
 
       {
         layer_key: layer_key,
@@ -71,6 +72,13 @@ module Consensus
       { layer_key: layer_key, weight: 0.to_d, points: 0.to_d, hard_stop: false,
         warning: false, failed: false, fail_closed: false,
         reason_codes: [ "fail_open:#{layer_key}" ] }
+    end
+
+    def hard_stop?(layer_key, outcome)
+      return false unless @hard_stops.include?(layer_key)
+      return true if outcome == "failed"
+
+      outcome == "warning" && @hard_stop_warnings.include?(layer_key)
     end
 
     def points_for(outcome, weight)

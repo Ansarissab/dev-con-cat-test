@@ -5,6 +5,7 @@ class ConsensusPolicy < ApplicationRecord
 
   DEFAULT_CONFIG = {
     "hard_stops" => %w[blacklist_alliance dnc trustedform duplicate_detection anura voice],
+    "hard_stop_warnings" => [],
     "weights" => {
       "vpn_proxy" => 10,
       "anura" => 15,

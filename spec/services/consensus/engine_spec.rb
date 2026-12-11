@@ -118,4 +118,19 @@ RSpec.describe Consensus::Engine do
       expect(decision).to be_accepted
     end
   end
+
+  context "when a warning is configured as a hard stop" do
+    let(:config) { { "hard_stop_warnings" => [ "blacklist_alliance" ] } }
+
+    it "rejects and zeroes the score" do
+      decision = engine.call([
+        result("trustedform"),
+        result("blacklist_alliance", outcome: :warning)
+      ])
+
+      expect(decision).to be_rejected
+      expect(decision.score).to eq(0.0)
+      expect(decision.hard_stop).to be(true)
+    end
+  end
 end
