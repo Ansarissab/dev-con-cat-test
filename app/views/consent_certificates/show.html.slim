@@ -1,0 +1,59 @@
+= back_link "Back to lead", lead_path(@certificate.lead)
+
+- payload = @certificate.payload
+- verification = payload["verification"] || {}
+- layers = payload["layers"] || []
+
+div class="mt-4 flex flex-wrap items-start justify-between gap-4"
+  div
+    h1 class="text-3xl font-semibold tracking-tight" Consent certificate
+    p class="mt-2 text-sm text-slate-400" Serial #{@certificate.serial_number}
+    p class="text-sm text-slate-500" Issued #{@certificate.issued_at.strftime("%b %-d, %Y %H:%M")}
+  div class="flex items-center gap-3"
+    = link_to "Public verification", verify_certificate_path(@certificate.digest), class: "text-sm text-slate-400 hover:text-slate-200"
+    = verdict_badge(verification["verdict"] || :unrated)
+    - if @certificate.verified?
+      span class="rounded-full border border-emerald-800 bg-emerald-950 px-2.5 py-0.5 text-xs font-semibold text-emerald-300" Digest verified
+    - else
+      span class="rounded-full border border-rose-800 bg-rose-950 px-2.5 py-0.5 text-xs font-semibold text-rose-300" Digest mismatch
+
+section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Lead
+    p class="mt-2 font-medium" #{@certificate.lead.first_name} #{@certificate.lead.last_name}
+    p class="text-sm text-slate-500"
+      = @certificate.lead.email
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Verification score
+    p class="mt-2 text-2xl font-semibold"
+      = verification["score"] || "-"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Digest
+    p class="mt-2 break-all font-mono text-xs text-slate-400"
+      = @certificate.digest
+
+section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-5"
+  h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500" Full payload
+  pre class="mt-3 overflow-x-auto text-xs leading-relaxed text-slate-400"
+    = JSON.pretty_generate(@certificate.payload)
+
+- if layers.any?
+  section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+    table class="w-full text-left text-sm"
+      thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+        tr
+          th class="px-4 py-3" Layer
+          th class="px-4 py-3" State
+          th class="px-4 py-3" Outcome
+          th class="px-4 py-3" Detail
+      tbody class="divide-y divide-slate-800"
+        - layers.each do |layer|
+          tr
+            td class="px-4 py-3 font-medium"
+              = layer["layer_name"] || layer["layer_key"].to_s.humanize
+            td class="px-4 py-3 text-slate-400"
+              = layer["state"].to_s.humanize
+            td class="px-4 py-3"
+              = outcome_badge(layer["outcome"])
+            td class="px-4 py-3 text-slate-500"
+              = layer["detail"]

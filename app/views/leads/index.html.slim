@@ -1,0 +1,64 @@
+div class="flex flex-wrap items-end justify-between gap-4"
+  div
+    h1 class="text-3xl font-semibold tracking-tight" Leads
+    p class="mt-2 text-sm text-slate-400" Incoming leads and their verification verdicts.
+
+= form_with url: leads_path, method: :get, data: { controller: "search", turbo_frame: "leads_results" }, class: "mt-6 flex flex-wrap items-end gap-3" do |form|
+  div class="w-full sm:max-w-sm"
+    = form.label :q, "Search", class: "block text-xs uppercase tracking-widest text-slate-500"
+    = form.search_field :q, value: params[:q], placeholder: "Email, phone or name", data: { action: "input->search#submit" }, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :verdict, "Verdict", class: "block text-xs uppercase tracking-widest text-slate-500"
+    = form.select :verdict, options_for_select(Verification::VERDICTS.keys.map { |verdict| [ verdict.to_s.humanize, verdict ] }, params[:verdict]), { include_blank: "Any" }, data: { action: "change->search#submit" }, class: "mt-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :status, "Lead status", class: "block text-xs uppercase tracking-widest text-slate-500"
+    = form.select :status, options_for_select(Lead::STATUSES.keys.map { |status| [ status.to_s.humanize, status ] }, params[:status]), { include_blank: "Any" }, data: { action: "change->search#submit" }, class: "mt-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+
+  - if params[:q].present? || params[:verdict].present? || params[:status].present?
+    = link_to "Clear", leads_path, class: "pb-2 text-sm text-slate-400 hover:text-slate-200"
+
+turbo-frame id="leads_results" data-turbo-action="advance"
+  div class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+    table class="w-full text-left text-sm"
+      thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+        tr
+          th class="px-4 py-3" Lead
+          - if current_user.super_admin?
+            th class="px-4 py-3" Account
+          th class="px-4 py-3" Pixel
+          th class="px-4 py-3" Verdict
+          th class="px-4 py-3" Status
+          th class="px-4 py-3" Score
+          th class="px-4 py-3" Submitted
+      tbody class="divide-y divide-slate-800"
+        - @leads.each do |lead|
+          - verification = @latest_verifications[lead.id]
+          tr class="hover:bg-slate-900/60"
+            td class="px-4 py-3"
+              = link_to "#{lead.first_name} #{lead.last_name}", lead_path(lead), data: { turbo_frame: "_top" }, class: "font-medium text-slate-100 hover:text-emerald-300"
+              div class="text-xs text-slate-500"
+                = lead.email
+              div class="font-mono text-xs text-slate-600"
+                = lead.public_id
+            - if current_user.super_admin?
+              td class="px-4 py-3 text-slate-400"
+                = lead.account.company_name
+                div class="font-mono text-xs text-slate-600"
+                  = lead.account.public_id
+            td class="px-4 py-3"
+              = lead.pixel.public_id
+            td class="px-4 py-3"
+              = verdict_badge(verification&.verdict || :unrated)
+            td class="px-4 py-3"
+              = lead_status_badge(lead.status)
+            td class="px-4 py-3 text-slate-400"
+              = verification ? verification.score : "-"
+            td class="px-4 py-3 text-slate-500"
+              = lead.submitted_at.strftime("%b %-d, %Y %H:%M")
+
+    - if @leads.empty?
+      p class="p-6 text-sm text-slate-500" No leads match.
+
+  = render "shared/pagination", pagy: @pagy
