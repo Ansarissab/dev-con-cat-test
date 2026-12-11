@@ -36,6 +36,9 @@ gem "acts_as_tenant"
 # Slim view templates
 gem "slim-rails"
 
+# Cross-origin requests from the embeddable pixel
+gem "rack-cors"
+
 # Use Active Model has_secure_password
 # gem "bcrypt", "~> 3.1.7"
 

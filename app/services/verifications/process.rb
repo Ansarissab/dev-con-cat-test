@@ -1,0 +1,138 @@
+# frozen_string_literal: true
+
+module Verifications
+  class Process
+    def initialize(lead, policy: nil)
+      @lead = lead
+      @account = lead.account
+      @policy = policy || default_policy
+    end
+
+    def call
+      verification = @account.verifications.create!(
+        lead: @lead,
+        consensus_policy: @policy,
+        status: :pending,
+        policy_snapshot: @policy.merged_config
+      )
+      @lead.update!(status: :verifying)
+      record_activity(verification, "verification_started", "Verification started")
+
+      estimate = estimated_cost
+      charge(verification, estimate)
+      return verification if verification.reload.on_hold?
+
+      verification.update!(status: :running, started_at: Time.current)
+      outcomes = Layers::MockRunner.new(@lead).call
+      persist_results(verification, outcomes)
+
+      decision = Consensus::Engine.new(@policy).call(verification.layer_results.reload)
+      apply_decision(verification, decision)
+
+      actual = actual_cost(outcomes)
+      settle(verification, estimate, actual)
+      Certificates::Issue.new(verification.reload).call
+      record_activity(verification, "certificate_issued", "Consent certificate issued")
+      @lead.update!(status: :completed)
+
+      verification.reload
+    end
+
+    private
+
+    def default_policy
+      @account.consensus_policies.active.first ||
+        @account.consensus_policies.create!(name: "Default", config: {})
+    end
+
+    def estimated_cost
+      cost = @account.account_layers.enabled.includes(:layer).sum { |entry| entry.layer.credit_cost }
+      [ cost, 1 ].max
+    end
+
+    def actual_cost(outcomes)
+      layers = Layer.where(key: outcomes.keys).index_by(&:key)
+      cost = outcomes.sum do |layer_key, outcome|
+        next 0 unless %i[succeeded errored].include?(outcome.state)
+
+        layers.fetch(layer_key, nil)&.credit_cost.to_i
+      end
+
+      [ cost, 1 ].max
+    end
+
+    def charge(verification, amount)
+      Credits::Charge.new.call(account: @account, verification: verification, amount: amount)
+    rescue Credits::InsufficientCredits
+      verification.update!(
+        status: :on_hold,
+        verdict: :review,
+        reason_codes: [ "insufficient_credits" ],
+        summary: "On hold: the account does not have enough credits.",
+        completed_at: Time.current
+      )
+      @lead.update!(status: :on_hold)
+      record_activity(verification, "verification_blocked", "On hold: insufficient credits")
+    end
+
+    def persist_results(verification, outcomes)
+      layers = Layer.where(key: outcomes.keys).index_by(&:key)
+
+      outcomes.each do |layer_key, outcome|
+        verification.layer_results.create!(
+          layer: layers[layer_key],
+          layer_key: layer_key,
+          state: outcome.state,
+          outcome: outcome.outcome,
+          detail: outcome.detail,
+          raw_payload: outcome.raw_payload
+        )
+        record_activity(
+          verification,
+          "layer_result",
+          "#{layer_key}: #{outcome.outcome}",
+          payload: { layer_key: layer_key, state: outcome.state.to_s,
+                     outcome: outcome.outcome.to_s, detail: outcome.detail }
+        )
+      end
+    end
+
+    def apply_decision(verification, decision)
+      decision.layer_scores.each do |score|
+        verification.layer_results.find_by(layer_key: score.layer_key)&.update!(
+          weight: score.weight,
+          points: score.points
+        )
+      end
+
+      verification.update!(
+        status: :completed,
+        verdict: decision.verdict,
+        score: decision.score,
+        reason_codes: decision.reason_codes,
+        summary: decision.summary,
+        completed_at: Time.current
+      )
+      record_activity(verification, "verdict", decision.summary,
+                      payload: { verdict: decision.verdict.to_s, score: decision.score.to_s,
+                                 reason_codes: decision.reason_codes })
+    end
+
+    def settle(verification, estimate, actual)
+      Credits::Refund.new.call(account: @account, verification: verification,
+                               amount: estimate - actual)
+      verification.update!(credits_charged: actual)
+    end
+
+    def record_activity(verification, kind, message, payload: {})
+      Activity.record!(
+        account: @account,
+        lead: @lead,
+        verification: verification,
+        kind: kind,
+        message: message,
+        payload: payload
+      )
+    end
+  end
+end

@@ -18,8 +18,22 @@ class ConsentCertificate < ApplicationRecord
   scope :issued, -> { where(status: :issued) }
 
   def self.digest_for(payload)
-    Digest::SHA256.hexdigest(JSON.generate(payload))
+    Digest::SHA256.hexdigest(JSON.generate(canonicalize(payload)))
   end
+
+  def self.canonicalize(value)
+    case value
+    when Hash
+      value.keys.sort.each_with_object({}) do |key, memo|
+        memo[key] = canonicalize(value[key])
+      end
+    when Array
+      value.map { |entry| canonicalize(entry) }
+    else
+      value
+    end
+  end
+  private_class_method :canonicalize
 
   def verified?
     digest == self.class.digest_for(payload)

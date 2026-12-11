@@ -5,7 +5,7 @@ class Activity < ApplicationRecord
 
   KINDS = %w[
     session_started field_captured lead_received verification_started
-    layer_result verdict certificate_issued
+    verification_blocked layer_result verdict certificate_issued
   ].freeze
 
   belongs_to :account
@@ -17,4 +17,15 @@ class Activity < ApplicationRecord
 
   scope :chronological, -> { order(occurred_at: :asc) }
   scope :recent, -> { order(occurred_at: :desc) }
+
+  def self.record!(account:, kind:, message: nil, lead: nil, verification: nil, payload: {})
+    account.activities.create!(
+      lead: lead,
+      verification: verification,
+      kind: kind,
+      message: message,
+      payload: payload,
+      occurred_at: Time.current
+    )
+  end
 end
