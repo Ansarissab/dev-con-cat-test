@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_accounts_on_external_id", unique: true
+    t.check_constraint "monthly_credit_allowance >= 0 AND credits_used_this_cycle >= 0 AND credits_remaining >= 0 AND avg_daily_burn >= 0", name: "accounts_credits_check"
+    t.check_constraint "plan = ANY (ARRAY[0, 1, 2])", name: "accounts_plan_check"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "accounts_status_check"
   end
 
   create_table "activities", force: :cascade do |t|
@@ -85,6 +88,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["lead_id"], name: "index_consent_certificates_on_lead_id"
     t.index ["serial_number"], name: "index_consent_certificates_on_serial_number", unique: true
     t.index ["verification_id"], name: "index_consent_certificates_on_verification_id"
+    t.check_constraint "status = ANY (ARRAY[0, 1])", name: "consent_certificates_status_check"
   end
 
   create_table "credit_transactions", force: :cascade do |t|
@@ -101,6 +105,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["lead_id"], name: "index_credit_transactions_on_lead_id"
     t.index ["verification_id", "kind"], name: "index_credit_transactions_on_verification_id_and_kind", unique: true, where: "(verification_id IS NOT NULL)"
     t.index ["verification_id"], name: "index_credit_transactions_on_verification_id"
+    t.check_constraint "amount <> 0", name: "credit_transactions_amount_check"
+    t.check_constraint "balance_after >= 0", name: "credit_transactions_balance_check"
+    t.check_constraint "kind = ANY (ARRAY[0, 1, 2, 3])", name: "credit_transactions_kind_check"
   end
 
   create_table "crm_records", force: :cascade do |t|
@@ -135,6 +142,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["layer_id"], name: "index_layer_results_on_layer_id"
     t.index ["verification_id", "layer_key"], name: "index_layer_results_on_verification_id_and_layer_key", unique: true
     t.index ["verification_id"], name: "index_layer_results_on_verification_id"
+    t.check_constraint "outcome = ANY (ARRAY[0, 1, 2, 3, 4])", name: "layer_results_outcome_check"
+    t.check_constraint "state = ANY (ARRAY[0, 1, 2, 3, 4])", name: "layer_results_state_check"
   end
 
   create_table "layers", force: :cascade do |t|
@@ -145,6 +154,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_layers_on_key", unique: true
+    t.check_constraint "credit_cost >= 0", name: "layers_credit_cost_check"
   end
 
   create_table "leads", force: :cascade do |t|
@@ -173,6 +183,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["external_id"], name: "index_leads_on_external_id", unique: true
     t.index ["pixel_id"], name: "index_leads_on_pixel_id"
     t.index ["visit_id"], name: "index_leads_on_visit_id"
+    t.check_constraint "form_dwell_ms >= 0", name: "leads_form_dwell_check"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "leads_status_check"
   end
 
   create_table "pixels", force: :cascade do |t|
@@ -206,6 +218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.check_constraint "account_id IS NOT NULL OR role = 0", name: "users_account_for_non_super_admin_check"
+    t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_role_check"
   end
 
   create_table "verifications", force: :cascade do |t|
@@ -227,6 +241,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081100) do
     t.index ["consensus_policy_id"], name: "index_verifications_on_consensus_policy_id"
     t.index ["lead_id", "created_at"], name: "index_verifications_on_lead_id_and_created_at"
     t.index ["lead_id"], name: "index_verifications_on_lead_id"
+    t.check_constraint "credits_charged >= 0", name: "verifications_credits_check"
+    t.check_constraint "score >= 0::numeric AND score <= 100::numeric", name: "verifications_score_check"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "verifications_status_check"
+    t.check_constraint "verdict = ANY (ARRAY[0, 1, 2, 3])", name: "verifications_verdict_check"
   end
 
   create_table "visits", force: :cascade do |t|
