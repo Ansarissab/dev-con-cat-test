@@ -19,6 +19,7 @@ module Consensus
       weight_total = entries.sum { |entry| entry[:weight] }
       points_total = entries.sum { |entry| entry[:points] }
       score = weight_total.zero? ? 0.0 : (points_total / weight_total * 100).round(2)
+      score = 0.0 if hard_stops.any?
 
       reason_codes = entries.flat_map { |entry| entry[:reason_codes] }.uniq
       reason_codes << "no_applicable_layers" if weight_total.zero?
@@ -28,7 +29,8 @@ module Consensus
         score: score,
         reason_codes: reason_codes,
         summary: summarize(hard_stops, score),
-        hard_stop: hard_stops.any?
+        hard_stop: hard_stops.any?,
+        layer_scores: entries.map { |entry| layer_score(entry) }
       )
     end
 
@@ -92,7 +94,7 @@ module Consensus
     end
 
     def decide(entries, hard_stops, weight_total, score)
-      return :rejected if hard_stops.any?
+      return :reject if hard_stops.any?
       return :review if weight_total.zero?
 
       blocking_signal = entries.any? do |entry|
@@ -100,12 +102,22 @@ module Consensus
       end
 
       if score >= @thresholds.fetch("accept") && !blocking_signal
-        :accepted
+        :accept
       elsif score >= @thresholds.fetch("review")
         :review
       else
-        :rejected
+        :reject
       end
+    end
+
+    def layer_score(entry)
+      LayerScore.new(
+        layer_key: entry[:layer_key],
+        weight: entry[:weight],
+        points: entry[:points],
+        reason_codes: entry[:reason_codes],
+        hard_stop: entry[:hard_stop]
+      )
     end
 
     def summarize(hard_stops, score)

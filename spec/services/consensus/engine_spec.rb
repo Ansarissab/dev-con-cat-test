@@ -32,6 +32,7 @@ RSpec.describe Consensus::Engine do
 
     expect(decision).to be_rejected
     expect(decision.hard_stop).to be(true)
+    expect(decision.score).to eq(0.0)
     expect(decision.reason_codes).to include("hard_stop:blacklist_alliance")
   end
 

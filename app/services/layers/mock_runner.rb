@@ -2,6 +2,8 @@
 
 module Layers
   class MockRunner
+    DUPLICATE_WINDOW = 30.days
+
     EVALUATORS = {
       "vpn_proxy" => VpnProxy,
       "anura" => Anura,
@@ -20,13 +22,15 @@ module Layers
     end
 
     def call
+      enabled_keys = @lead.pixel.enabled_layer_keys
+
       @lead.account.account_layers.includes(:layer).order("layers.key").each_with_object({}) do |entry, memo|
         memo[entry.layer.key] =
-          if entry.enabled?
+          if entry.enabled? && enabled_keys.include?(entry.layer.key)
             evaluate(entry.layer)
           else
             Outcome.new(state: :not_enabled, outcome: :skipped,
-                        detail: "Not enabled for this account.", raw_payload: {})
+                        detail: "Not enabled for this pixel.", raw_payload: {})
           end
       end
     end
@@ -43,24 +47,54 @@ module Layers
     end
 
     def payload_for(layer_key)
-      return duplicate_payload if layer_key == "duplicate_detection"
+      case layer_key
+      when "duplicate_detection"
+        duplicate_payload
+      when "vpn_proxy"
+        vpn_payload
+      else
+        MockData.provider(layer_key)[MockData.lead_key(lead)]
+      end
+    end
 
-      MockData.provider(layer_key)[lead.external_id]
+    def vpn_payload
+      payload = MockData.provider("vpn_proxy")[MockData.lead_key(lead)] || {}
+      return payload unless lead.visit && lead.ip_address.present?
+
+      payload.merge(
+        "site_visit_ip_matches_submit_ip" =>
+          lead.visit.ip_address.to_s == lead.ip_address.to_s
+      )
     end
 
     def duplicate_payload
-      records = CrmRecord.where("phone = :phone OR email = :email",
-                                phone: lead.phone, email: lead.email)
+      { "records" => crm_matches + prior_lead_matches }
+    end
 
-      {
-        "records" => records.map do |record|
-          {
-            "crm_id" => record.external_id,
-            "phone_match" => record.phone == lead.phone,
-            "email_match" => record.email == lead.email
-          }
-        end
-      }
+    def crm_matches
+      CrmRecord.where("phone = :phone OR email = :email",
+                      phone: lead.phone, email: lead.email).map do |record|
+        {
+          "crm_id" => record.public_id,
+          "phone_match" => record.phone == lead.phone,
+          "email_match" => record.email == lead.email,
+          "source" => "crm"
+        }
+      end
+    end
+
+    def prior_lead_matches
+      Lead.where("leads.submitted_at < :at AND leads.submitted_at >= :from",
+                 at: lead.submitted_at, from: lead.submitted_at - DUPLICATE_WINDOW)
+          .where("phone = :phone OR email = :email", phone: lead.phone, email: lead.email)
+          .map do |prior|
+        {
+          "crm_id" => prior.public_id,
+          "phone_match" => prior.phone == lead.phone,
+          "email_match" => prior.email == lead.email,
+          "source" => "lead"
+        }
+      end
     end
   end
 end

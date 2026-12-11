@@ -37,4 +37,76 @@ RSpec.describe Layers::MockRunner do
   it "marks a disabled layer as not enabled" do
     expect(results["dnc"].state).to eq(:not_enabled)
   end
+
+  context "with a previously received lead" do
+    let(:shared_phone) { "+13105550999" }
+    let(:shared_email) { "prior@example.com" }
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                    phone: shared_phone, email: shared_email)
+    end
+
+    before do
+      duplicate = create(:layer, key: "duplicate_detection")
+      create(:account_layer, account: account, layer: duplicate)
+      create(:lead, account: account, pixel: pixel, phone: shared_phone, email: shared_email,
+                    submitted_at: lead.submitted_at - 1.day)
+    end
+
+    it "rejects the duplicate" do
+      expect(results["duplicate_detection"].outcome).to eq(:failed)
+    end
+  end
+
+  context "with an old lead sharing the same details" do
+    let(:shared_phone) { "+13105550777" }
+    let(:shared_email) { "old@example.com" }
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                    phone: shared_phone, email: shared_email)
+    end
+
+    before do
+      duplicate = create(:layer, key: "duplicate_detection")
+      create(:account_layer, account: account, layer: duplicate)
+      create(:lead, account: account, pixel: pixel, phone: shared_phone, email: shared_email,
+                    submitted_at: lead.submitted_at - 60.days)
+    end
+
+    it "does not treat it as a duplicate" do
+      expect(results["duplicate_detection"].outcome).to eq(:passed)
+    end
+  end
+
+  context "with a later lead sharing the same details" do
+    let(:shared_phone) { "+13105550888" }
+    let(:shared_email) { "later@example.com" }
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                    phone: shared_phone, email: shared_email)
+    end
+
+    before do
+      duplicate = create(:layer, key: "duplicate_detection")
+      create(:account_layer, account: account, layer: duplicate)
+      lead
+      create(:lead, account: account, pixel: pixel, phone: shared_phone, email: shared_email,
+                    submitted_at: lead.submitted_at + 1.hour)
+    end
+
+    it "does not treat it as a duplicate" do
+      expect(results["duplicate_detection"].outcome).to eq(:passed)
+    end
+  end
+
+  context "with a lead that has no external id" do
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, external_id: nil,
+                    email: "maria.gonzalez@gmail.com", phone: "+13105550142")
+    end
+
+    it "matches the mock profile by email or phone" do
+      expect(results["anura"].outcome).to eq(:passed)
+    end
+  end
 end
