@@ -41,18 +41,20 @@
       keepalive: true
     })
       .then(function (response) {
-        return response.ok ? response.json() : null;
+        return response.json().then(function (body) {
+          return response.ok ? body : { error: body };
+        });
       })
       .catch(function () {
         return null;
       });
   }
 
-  function subscribe(leadId) {
+  function subscribe(leadToken) {
     if (!config.endpoint || !window.EventSource) return;
 
     var source = new EventSource(
-      config.endpoint.replace(/\/$/, "") + "/leads/" + leadId + "/activity?pixel_id=" +
+      config.endpoint.replace(/\/$/, "") + "/leads/" + leadToken + "/activity?pixel_id=" +
       encodeURIComponent(config.pixelId)
     );
 
@@ -70,10 +72,6 @@
     source.addEventListener("activity", function (message) {
       var data = JSON.parse(message.data);
       emit({ type: "info", message: data.message });
-    });
-
-    source.addEventListener("error", function () {
-      source.close();
     });
   }
 
@@ -110,7 +108,11 @@
       emit({ type: "submitted", lead: payload });
 
       post("/leads", payload).then(function (response) {
-        if (response && response.lead_id) subscribe(response.lead_id);
+        if (response && response.lead_token) {
+          subscribe(response.lead_token);
+        } else if (response && response.error) {
+          emit({ type: "info", message: "Lead could not be submitted." });
+        }
       });
     });
   }

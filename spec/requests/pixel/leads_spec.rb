@@ -28,7 +28,7 @@ RSpec.describe "Pixel leads", type: :request do
   it "creates a lead and enqueues verification" do
     expect { submit }.to have_enqueued_job(VerificationJob)
     expect(response).to have_http_status(:created)
-    expect(response.parsed_body["lead_id"]).to be_present
+    expect(response.parsed_body["lead_token"]).to be_present
   end
 
   it "stores the consent flag from the form" do

@@ -20,11 +20,11 @@ module Pixels
         user_agent: request.user_agent
       ).call
 
-      render json: { lead_id: lead.id, external_id: lead.external_id }, status: :created
+      render json: { lead_token: lead.public_id }, status: :created
     end
 
     def activity
-      lead = pixel.leads.find(params[:id])
+      lead = pixel.leads.find_by!(public_id: params[:id])
       prepare_stream
 
       Sse::ActivityStream.new(
