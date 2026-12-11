@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="h-full">
+<html class="h-full" data-controller="theme">
   <head>
     <title><%= content_for(:title) || "Super Pixel" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,14 +25,31 @@
         <%= link_to "Super Pixel", root_path, class: "text-lg font-semibold tracking-tight" %>
 
         <div class="flex items-center gap-4 text-sm">
+          <button type="button" data-action="theme#toggle" aria-label="Toggle theme"
+                  class="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:border-slate-500 hover:text-slate-100">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+              <path d="M10 2a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 2ZM10 15a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 15ZM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM15.657 5.404a.75.75 0 1 0-1.06-1.06l-1.061 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM6.464 14.596a.75.75 0 1 0-1.06-1.06l-1.06 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM18 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 18 10ZM5 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 10ZM14.596 15.657a.75.75 0 0 0 1.06-1.06l-1.06-1.061a.75.75 0 1 0-1.06 1.06l1.06 1.06ZM5.404 6.464a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 1 0-1.061 1.06l1.06 1.06Z" />
+            </svg>
+          </button>
+
           <% if user_signed_in? %>
+            <%= link_to "Leads", leads_path, class: "text-slate-400 hover:text-slate-100" %>
+            <%= link_to "Pixels", pixels_path, class: "text-slate-400 hover:text-slate-100" %>
+            <% unless current_user.super_admin? %>
+              <%= link_to "Credits", credits_path, class: "text-slate-400 hover:text-slate-100" %>
+            <% end %>
+            <% if current_user.super_admin? %>
+              <%= link_to "Accounts", admin_accounts_path, class: "text-slate-400 hover:text-slate-100" %>
+              <%= link_to "Layers", admin_layers_path, class: "text-slate-400 hover:text-slate-100" %>
+              <%= link_to "Jobs", sidekiq_web_path, class: "text-slate-400 hover:text-slate-100" %>
+            <% end %>
             <span class="text-slate-400">
               <%= current_user.name %>
               <span class="text-slate-600">/</span>
               <%= current_user.role.humanize %>
             </span>
             <%= button_to "Sign out", destroy_user_session_path, method: :delete,
-                  class: "rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:border-slate-500 hover:text-white" %>
+                  class: "rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:border-slate-500 hover:text-slate-100" %>
           <% else %>
             <%= link_to "Sign in", new_user_session_path,
                   class: "rounded-lg bg-emerald-500 px-4 py-2 font-medium text-slate-950 hover:bg-emerald-400" %>
@@ -43,11 +60,11 @@
 
     <main class="mx-auto max-w-6xl px-5 py-10">
       <% if notice.present? %>
-        <p class="mb-6 rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm text-emerald-300"><%= notice %></p>
+        <p data-controller="flash" class="mb-6 rounded-xl border border-emerald-800 bg-emerald-950 px-4 py-3 text-sm text-emerald-300"><%= notice %></p>
       <% end %>
 
       <% if alert.present? %>
-        <p class="mb-6 rounded-xl border border-amber-800 bg-amber-950 px-4 py-3 text-sm text-amber-300"><%= alert %></p>
+        <p data-controller="flash" class="mb-6 rounded-xl border border-amber-800 bg-amber-950 px-4 py-3 text-sm text-amber-300"><%= alert %></p>
       <% end %>
 
       <%= yield %>

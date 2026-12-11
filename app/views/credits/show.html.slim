@@ -1,0 +1,54 @@
+div
+  h1 class="text-3xl font-semibold tracking-tight" Credits
+  p class="mt-2 text-sm text-slate-400" Balance, burn rate and every credit movement on #{@account.company_name}.
+
+section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Remaining
+    p class="mt-2 text-2xl font-semibold" = number_with_delimiter(@account.credits_remaining)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Allowance
+    p class="mt-2 text-2xl font-semibold" = number_with_delimiter(@account.monthly_credit_allowance)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Used this cycle
+    p class="mt-2 text-2xl font-semibold" = number_with_delimiter(@account.credits_used_this_cycle)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Burn per day
+    p class="mt-2 text-2xl font-semibold" = number_with_delimiter(@account.avg_daily_burn)
+
+section class="mt-4 grid gap-4 sm:grid-cols-2"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Plan
+    p class="mt-2 font-medium" = @account.plan.humanize
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Runway
+    - runway = @account.runway_days
+    - if runway.nil?
+      p class="mt-2 font-medium" -
+    - elsif runway < 1
+      p class="mt-2 font-medium text-rose-300" Under 1 day
+    - else
+      p class="mt-2 font-medium" = "#{runway} days"
+
+section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" When
+        th class="px-4 py-3" Kind
+        th class="px-4 py-3" Amount
+        th class="px-4 py-3" Balance
+        th class="px-4 py-3" Description
+    tbody class="divide-y divide-slate-800"
+      - @transactions.each do |transaction|
+        tr
+          td class="px-4 py-3 text-slate-400" = transaction.created_at.strftime("%b %-d, %Y %H:%M")
+          td class="px-4 py-3" = transaction.kind.humanize
+          td class="px-4 py-3 font-medium #{transaction.amount.negative? ? 'text-rose-300' : 'text-emerald-300'}" = transaction.amount
+          td class="px-4 py-3 text-slate-400" = transaction.balance_after
+          td class="px-4 py-3 text-slate-500" = transaction.description
+
+  - if @transactions.empty?
+    p class="p-6 text-sm text-slate-500" No credit activity yet.
+
+= render "shared/pagination", pagy: @pagy

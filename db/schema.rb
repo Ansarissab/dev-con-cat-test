@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_081500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -39,7 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
     t.string "billing_contact"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_id", null: false
     t.index ["external_id"], name: "index_accounts_on_external_id", unique: true
+    t.index ["public_id"], name: "index_accounts_on_public_id", unique: true
     t.check_constraint "monthly_credit_allowance >= 0 AND credits_used_this_cycle >= 0 AND credits_remaining >= 0 AND avg_daily_burn >= 0", name: "accounts_credits_check"
     t.check_constraint "plan = ANY (ARRAY[0, 1, 2])", name: "accounts_plan_check"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "accounts_status_check"
@@ -120,10 +122,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
     t.datetime "recorded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_id", null: false
     t.index ["account_id", "email"], name: "index_crm_records_on_account_id_and_email"
     t.index ["account_id", "external_id"], name: "index_crm_records_on_account_id_and_external_id", unique: true
     t.index ["account_id", "phone"], name: "index_crm_records_on_account_id_and_phone"
     t.index ["account_id"], name: "index_crm_records_on_account_id"
+    t.index ["public_id"], name: "index_crm_records_on_public_id", unique: true
   end
 
   create_table "layer_results", force: :cascade do |t|
@@ -177,14 +181,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_id", null: false
+    t.boolean "consent_given", default: false, null: false
+    t.datetime "consent_at"
     t.index ["account_id", "email"], name: "index_leads_on_account_id_and_email"
     t.index ["account_id", "phone"], name: "index_leads_on_account_id_and_phone"
     t.index ["account_id"], name: "index_leads_on_account_id"
     t.index ["external_id"], name: "index_leads_on_external_id", unique: true
     t.index ["pixel_id"], name: "index_leads_on_pixel_id"
+    t.index ["public_id"], name: "index_leads_on_public_id", unique: true
     t.index ["visit_id"], name: "index_leads_on_visit_id"
     t.check_constraint "form_dwell_ms >= 0", name: "leads_form_dwell_check"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "leads_status_check"
+  end
+
+  create_table "pixel_layers", force: :cascade do |t|
+    t.bigint "pixel_id", null: false
+    t.bigint "layer_id", null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["layer_id"], name: "index_pixel_layers_on_layer_id"
+    t.index ["pixel_id", "layer_id"], name: "index_pixel_layers_on_pixel_id_and_layer_id", unique: true
+    t.index ["pixel_id"], name: "index_pixel_layers_on_pixel_id"
   end
 
   create_table "pixels", force: :cascade do |t|
@@ -214,9 +233,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "account_id"
+    t.string "public_id", null: false
     t.index ["account_id"], name: "index_users_on_account_id"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["public_id"], name: "index_users_on_public_id", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.check_constraint "account_id IS NOT NULL OR role = 0", name: "users_account_for_non_super_admin_check"
     t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_role_check"
@@ -281,6 +302,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081200) do
   add_foreign_key "leads", "accounts"
   add_foreign_key "leads", "pixels"
   add_foreign_key "leads", "visits"
+  add_foreign_key "pixel_layers", "layers"
+  add_foreign_key "pixel_layers", "pixels"
   add_foreign_key "pixels", "accounts"
   add_foreign_key "users", "accounts"
   add_foreign_key "verifications", "accounts"

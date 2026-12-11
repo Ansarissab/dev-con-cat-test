@@ -1,0 +1,4 @@
+- if pagy.last > 1
+  div class="mt-6 flex flex-wrap items-center justify-between gap-4"
+    p class="text-sm text-slate-500" Page #{pagy.page} of #{pagy.last}
+    == pagy.series_nav

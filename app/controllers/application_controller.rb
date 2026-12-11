@@ -2,6 +2,7 @@
 
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
+  include Pagy::Method
 
   allow_browser versions: :modern
   stale_when_importmap_changes
