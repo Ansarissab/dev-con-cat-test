@@ -45,6 +45,10 @@ module Certificates
           "last_name" => @lead.last_name,
           "email" => @lead.email,
           "phone" => @lead.phone,
+          "pixel_public_id" => @lead.pixel&.public_id,
+          "visit_id" => @lead.visit_id,
+          "ip_address" => @lead.ip_address&.to_s,
+          "user_agent" => @lead.user_agent,
           "landing_page_url" => @lead.landing_page_url,
           "trusted_form_cert_url" => @lead.trusted_form_cert_url,
           "consent_given" => @lead.consent_given,
@@ -68,7 +72,8 @@ module Certificates
             "outcome" => result.outcome,
             "weight" => result.weight.to_s,
             "points" => result.points.to_s,
-            "detail" => result.detail
+            "detail" => result.detail,
+            "raw_payload" => result.raw_payload
           }
         end
       }

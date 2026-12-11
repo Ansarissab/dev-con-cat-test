@@ -7,7 +7,7 @@ class User < ApplicationRecord
 
   ROLES = %w[super_admin account_admin member].freeze
 
-  devise :database_authenticatable, :registerable, :confirmable,
+  devise :database_authenticatable, :confirmable,
          :recoverable, :rememberable, :validatable
 
   enum :role, ROLES.each_with_index.to_h { |role, index| [ role.to_sym, index ] },
