@@ -20,7 +20,7 @@ class Lead < ApplicationRecord
 
   validates :first_name, :last_name, :email, :phone, :landing_page_url,
             :captured_at, :submitted_at, presence: true
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validates :email, format: { with: /\A[^@\s]+@[^@\s]+\z/ }, allow_blank: true
   validates :phone, format: { with: /\A\+?[0-9]{7,15}\z/ }, allow_blank: true
   validates :form_dwell_ms, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :external_id, uniqueness: true, allow_nil: true
