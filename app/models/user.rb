@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  include PubliclyIdentifiable
+
+  public_id_prefix "u_"
+
   ROLES = %w[super_admin account_admin member].freeze
 
   devise :database_authenticatable, :registerable, :confirmable,
