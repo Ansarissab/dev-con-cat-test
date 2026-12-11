@@ -9,6 +9,9 @@ module Verifications
     end
 
     def call
+      verification = nil
+      settled = false
+
       verification = @account.verifications.create!(
         lead: @lead,
         consensus_policy: @policy,
@@ -31,11 +34,15 @@ module Verifications
 
       actual = actual_cost(outcomes)
       settle(verification, estimate, actual)
+      settled = true
       Certificates::Issue.new(verification.reload).call
       record_activity(verification, "certificate_issued", "Consent certificate issued")
       @lead.update!(status: :completed)
 
       verification.reload
+    rescue StandardError => error
+      fail_run(verification, error) unless settled
+      raise
     end
 
     private
@@ -122,6 +129,28 @@ module Verifications
       Credits::Refund.new.call(account: @account, verification: verification,
                                amount: estimate - actual)
       verification.update!(credits_charged: actual)
+    end
+
+    def fail_run(verification, error)
+      return unless verification
+
+      refund_remaining_charge(verification)
+      verification.update_columns(status: Verification.statuses[:failed],
+                                  summary: "Failed: #{error.class}",
+                                  completed_at: Time.current)
+      @lead.update_columns(status: Lead.statuses[:failed])
+      record_activity(verification, "verdict", "Verification failed: #{error.class}")
+    rescue StandardError => cleanup_error
+      Rails.logger.error("Verification cleanup failed: #{cleanup_error.message}")
+    end
+
+    def refund_remaining_charge(verification)
+      charged = verification.credit_transactions.charge.sum(-:amount)
+      refunded = verification.credit_transactions.refund.sum(:amount)
+      remaining = charged - refunded
+      return unless remaining.positive?
+
+      Credits::Refund.new.call(account: @account, verification: verification, amount: remaining)
     end
 
     def record_activity(verification, kind, message, payload: {})

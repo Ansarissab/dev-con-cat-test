@@ -3,9 +3,10 @@
 require "rails_helper"
 
 RSpec.describe Verifications::Process do
+  subject(:verification) { described_class.new(lead).call }
+
   include_context "with tenant"
 
-  subject(:verification) { described_class.new(lead).call }
 
   let(:lead) { create(:lead, account: account, pixel: pixel, external_id: external_id) }
   let(:external_id) { "L-1001" }
@@ -32,7 +33,7 @@ RSpec.describe Verifications::Process do
   end
 
   it "records the activity trail" do
-    expect { verification }.to change { Activity.count }.by(7)
+    expect { verification }.to change(Activity, :count).by(7)
   end
 
   context "with an exact CRM duplicate" do

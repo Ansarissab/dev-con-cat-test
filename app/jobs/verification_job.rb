@@ -7,7 +7,20 @@ class VerificationJob < ApplicationJob
     lead = ActsAsTenant.without_tenant { Lead.find(lead_id) }
 
     ActsAsTenant.with_tenant(lead.account) do
-      Verifications::Process.new(lead).call
+      lead.with_lock do
+        next if active_verification?(lead)
+
+        Verifications::Process.new(lead).call
+      end
     end
+  end
+
+  private
+
+  def active_verification?(lead)
+    lead.verifications
+        .where(status: %i[pending running])
+        .where("created_at > ?", 10.minutes.ago)
+        .exists?
   end
 end

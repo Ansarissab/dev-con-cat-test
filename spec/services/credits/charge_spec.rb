@@ -5,13 +5,13 @@ require "rails_helper"
 RSpec.describe Credits::Charge do
   include_context "with tenant"
 
-  subject(:charge) { described_class.new.call(account: account, verification: verification, amount: 10) }
-
   let(:lead) { create(:lead, account: account, pixel: pixel) }
   let(:verification) { create(:verification, lead: lead) }
+  let(:service) { described_class.new }
+  let(:run) { -> { service.call(account: account, verification: verification, amount: 10) } }
 
   it "debits the account and records a transaction" do
-    expect { charge }.to change { account.reload.credits_remaining }.by(-10)
+    expect { run.call }.to change { account.reload.credits_remaining }.by(-10)
 
     transaction = verification.credit_transactions.charge.last
     expect(transaction.amount).to eq(-10)
@@ -19,9 +19,9 @@ RSpec.describe Credits::Charge do
   end
 
   it "is idempotent for the same verification" do
-    charge
+    run.call
 
-    expect { charge }.not_to change { account.reload.credits_remaining }
+    expect { run.call }.not_to change { account.reload.credits_remaining }
     expect(verification.credit_transactions.charge.count).to eq(1)
   end
 
@@ -29,7 +29,7 @@ RSpec.describe Credits::Charge do
     before { account.update!(credits_remaining: 5) }
 
     it "raises and leaves the balance untouched" do
-      expect { charge }.to raise_error(Credits::InsufficientCredits)
+      expect { run.call }.to raise_error(Credits::InsufficientCredits)
       expect(account.reload.credits_remaining).to eq(5)
       expect(verification.credit_transactions).to be_empty
     end
