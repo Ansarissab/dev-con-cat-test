@@ -3,9 +3,10 @@
 require "rails_helper"
 
 RSpec.describe Lead, type: :model do
+  subject(:lead) { build(:lead, account: account, pixel: pixel) }
+
   include_context "with tenant"
 
-  subject(:lead) { build(:lead, account: account, pixel: pixel) }
 
   it "is valid with valid attributes" do
     expect(lead).to be_valid
@@ -22,6 +23,12 @@ RSpec.describe Lead, type: :model do
     lead.email = "  Mixed@Example.COM "
 
     expect(lead.email).to eq("mixed@example.com")
+  end
+
+  it "normalizes the phone number" do
+    lead.phone = "+1 (310) 555-0142"
+
+    expect(lead.phone).to eq("+13105550142")
   end
 
   it "rejects an invalid phone number" do

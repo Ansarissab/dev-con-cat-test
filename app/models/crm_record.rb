@@ -9,6 +9,8 @@ class CrmRecord < ApplicationRecord
 
   belongs_to :account
 
+  include NormalizesPhone
+
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :external_id, presence: true, uniqueness: { scope: :account_id }

@@ -23,6 +23,12 @@ RSpec.describe "Layer evaluators" do
       expect(outcome.outcome).to eq(:warning)
       expect(outcome.detail).to include("VPN")
     end
+
+    it "passes when risk is missing but no signals exist" do
+      outcome = evaluate(described_class, "vpn_proxy", "L-1001", { "risk" => nil })
+
+      expect(outcome.outcome).to eq(:passed)
+    end
   end
 
   describe Layers::Anura do

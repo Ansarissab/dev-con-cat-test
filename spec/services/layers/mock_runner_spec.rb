@@ -3,9 +3,10 @@
 require "rails_helper"
 
 RSpec.describe Layers::MockRunner do
+  subject(:results) { described_class.new(lead).call }
+
   include_context "with tenant"
 
-  subject(:results) { described_class.new(lead).call }
 
   let(:lead) { create(:lead, account: account, pixel: pixel, external_id: "L-1001") }
 
@@ -96,6 +97,22 @@ RSpec.describe Layers::MockRunner do
 
     it "does not treat it as a duplicate" do
       expect(results["duplicate_detection"].outcome).to eq(:passed)
+    end
+  end
+
+  context "with no matching profile, no consent and no certificate" do
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, external_id: nil,
+                    email: "unknown@example.com", phone: "+19999999999",
+                    consent_given: false, trusted_form_cert_url: nil)
+    end
+
+    it "marks missing provider data as unavailable" do
+      expect(results["anura"].state).to eq(:unavailable)
+    end
+
+    it "fails TrustedForm when there is no consent evidence" do
+      expect(results["trustedform"].outcome).to eq(:failed)
     end
   end
 

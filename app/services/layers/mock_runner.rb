@@ -26,7 +26,7 @@ module Layers
 
       @lead.account.account_layers.includes(:layer).order("layers.key").each_with_object({}) do |entry, memo|
         memo[entry.layer.key] =
-          if entry.enabled? && enabled_keys.include?(entry.layer.key)
+          if entry.layer.active? && entry.enabled? && enabled_keys.include?(entry.layer.key)
             evaluate(entry.layer)
           else
             Outcome.new(state: :not_enabled, outcome: :skipped,
@@ -52,9 +52,24 @@ module Layers
         duplicate_payload
       when "vpn_proxy"
         vpn_payload
+      when "trustedform"
+        trustedform_payload
       else
         MockData.provider(layer_key)[MockData.lead_key(lead)]
       end
+    end
+
+    def trustedform_payload
+      fixture = MockData.provider("trustedform")[MockData.lead_key(lead)]
+      return fixture if fixture
+
+      {
+        "status" => lead.trusted_form_cert_url.present? ? "verified" : "not_found",
+        "matches_phone" => true,
+        "matches_email" => true,
+        "page_url" => lead.landing_page_url,
+        "consent_language_present" => lead.consent_given
+      }
     end
 
     def vpn_payload

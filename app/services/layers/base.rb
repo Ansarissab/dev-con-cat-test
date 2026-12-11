@@ -8,7 +8,7 @@ module Layers
     end
 
     def call
-      return Outcome.not_applicable("No provider data for this lead.") if payload.empty?
+      return Outcome.unavailable("No provider data for this lead.") if payload.empty?
 
       evaluate
     end

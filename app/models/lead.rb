@@ -20,6 +20,8 @@ class Lead < ApplicationRecord
   has_many :credit_transactions, dependent: :nullify
   has_one :consent_certificate, dependent: :destroy
 
+  include NormalizesPhone
+
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :first_name, :last_name, :email, :phone, :landing_page_url,
