@@ -1,0 +1,40 @@
+- if @pixel.errors.any?
+  div class="rounded-xl border border-rose-800 bg-rose-950 px-4 py-3 text-sm text-rose-300"
+    p class="font-medium" The pixel could not be saved.
+    ul class="mt-2 list-inside list-disc"
+      - @pixel.errors.full_messages.each do |message|
+        li = message
+
+- if current_user.super_admin? && @pixel.new_record?
+  div
+    = form.label :account_id, "Account", class: "block text-sm font-medium text-slate-300"
+    = form.collection_select :account_id, @accounts, :id, :company_name, { prompt: "Choose an account" }, data: { pixel_layers_target: "account", action: "change->pixel-layers#filter" }, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+div
+  = form.label :name, class: "block text-sm font-medium text-slate-300"
+  = form.text_field :name, placeholder: "Solar quote pixel", class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+div
+  = form.label :allowed_domains_text, "Allowed domains", class: "block text-sm font-medium text-slate-300"
+  = form.text_field :allowed_domains_text, placeholder: "solar-savings.example.com, www.example.com", class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+  p class="mt-2 text-xs text-slate-500" Comma separated. Leave blank to allow any origin.
+
+- if @layers.present?
+  - layer_controller = current_user.super_admin? && @pixel.new_record?
+  fieldset class="rounded-xl border border-slate-800 p-4" data-controller=(layer_controller ? "pixel-layers" : nil)
+    legend class="px-1 text-sm font-medium text-slate-300" Detection layers
+    p class="mt-1 text-xs text-slate-500" Only layers enabled on the account can be selected.
+    = hidden_field_tag "pixel[layer_ids][]", ""
+    div class="mt-4 grid gap-3 sm:grid-cols-2"
+      - @layers.each do |layer|
+        - account_ids = @account_layer_ids ? @account_layer_ids.select { |_account_id, ids| ids.include?(layer.id) }.keys.join(" ") : ""
+        - disabled = !@available_layer_ids.include?(layer.id)
+        = render "layer_checkbox", layer: layer, checked: @selected_layer_ids.include?(layer.id), account_ids: account_ids, disabled: disabled
+
+- if @pixel.persisted?
+  div class="flex items-center gap-2 text-sm text-slate-300"
+    input type="hidden" name="pixel[active]" value="0"
+    input type="checkbox" name="pixel[active]" value="1" checked=@pixel.active class="rounded border-slate-700 bg-slate-900"
+    span Active
+
+= form.submit submit_label, class: "rounded-lg bg-emerald-500 px-5 py-2.5 font-medium text-slate-950 hover:bg-emerald-400"

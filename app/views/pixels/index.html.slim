@@ -1,0 +1,35 @@
+div class="flex flex-wrap items-end justify-between gap-4"
+  div
+    h1 class="text-3xl font-semibold tracking-tight" Pixels
+    p class="mt-2 text-sm text-slate-400" Embeddable pixels scoped to an account.
+  - if current_user.account_admin? || current_user.super_admin?
+    = link_to "New pixel", new_pixel_path, class: "rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-emerald-400"
+
+div class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Pixel
+        - if current_user.super_admin?
+          th class="px-4 py-3" Account
+        th class="px-4 py-3" Allowed domains
+        th class="px-4 py-3" Status
+    tbody class="divide-y divide-slate-800"
+      - @pixels.each do |pixel|
+        tr class="hover:bg-slate-900/60"
+          td class="px-4 py-3"
+            = link_to pixel.name, pixel_path(pixel), class: "font-medium text-slate-100 hover:text-emerald-300"
+            div class="text-xs text-slate-500"
+              = pixel.public_id
+          - if current_user.super_admin?
+            td class="px-4 py-3 text-slate-400"
+              = pixel.account.company_name
+          td class="px-4 py-3 text-slate-400"
+            = pixel.allowed_domains.join(", ").presence || "Any origin"
+          td class="px-4 py-3"
+            = pixel_status_badge(pixel.active)
+
+  - if @pixels.empty?
+    p class="p-6 text-sm text-slate-500" No pixels yet.
+
+= render "shared/pagination", pagy: @pagy

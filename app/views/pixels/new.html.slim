@@ -1,0 +1,7 @@
+= back_link "Back to pixels", pixels_path
+
+h1 class="mt-4 text-3xl font-semibold tracking-tight" New pixel
+p class="mt-2 text-sm text-slate-400" Create a pixel, then copy its snippet into the buyer's landing page.
+
+= form_with model: @pixel, class: "mt-8 max-w-xl space-y-5" do |form|
+  = render "form", form: form, submit_label: "Create pixel"

@@ -1,0 +1,7 @@
+= back_link "Back to pixel", pixel_path(@pixel)
+
+h1 class="mt-4 text-3xl font-semibold tracking-tight" Edit pixel
+p class="mt-2 text-sm text-slate-400" Update the name, allowed domains or status.
+
+= form_with model: @pixel, class: "mt-8 max-w-xl space-y-5" do |form|
+  = render "form", form: form, submit_label: "Save pixel"
