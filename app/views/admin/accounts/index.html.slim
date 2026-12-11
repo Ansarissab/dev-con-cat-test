@@ -1,0 +1,58 @@
+div class="flex flex-wrap items-end justify-between gap-4"
+  div
+    h1 class="text-3xl font-semibold tracking-tight" Accounts
+    p class="mt-2 text-sm text-slate-400" Platform overview across every tenant.
+  = link_to "New account", new_admin_account_path, class: "rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-emerald-400"
+
+section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Accounts
+    p class="mt-2 text-2xl font-semibold" = Account.count
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Credits remaining
+    p class="mt-2 text-2xl font-semibold" = number_with_delimiter(@total_credits)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Past due
+    p class="mt-2 text-2xl font-semibold text-rose-300" = @past_due_count
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" At risk
+    p class="mt-2 text-2xl font-semibold text-amber-300" = @at_risk_count
+
+div class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Account
+        th class="px-4 py-3" Plan
+        th class="px-4 py-3" Status
+        th class="px-4 py-3" Credits
+        th class="px-4 py-3" Burn / day
+        th class="px-4 py-3" Runway
+        th class="px-4 py-3" On hold
+    tbody class="divide-y divide-slate-800"
+      - @accounts.each do |account|
+        - runway = account.runway_days
+        tr class=(account.at_risk? ? "bg-rose-950/30" : "hover:bg-slate-900/60")
+          td class="px-4 py-3"
+            = link_to account.company_name, admin_account_path(account), class: "font-medium text-slate-100 hover:text-emerald-300"
+            div class="font-mono text-xs text-slate-500"
+              = account.public_id
+          td class="px-4 py-3 text-slate-400"
+            = account.plan.humanize
+          td class="px-4 py-3"
+            = account_status_badge(account.status)
+          td class="px-4 py-3 text-slate-300"
+            = number_with_delimiter(account.credits_remaining)
+          td class="px-4 py-3 text-slate-400"
+            = number_with_delimiter(account.avg_daily_burn)
+          td class="px-4 py-3"
+            - if runway.nil?
+              span class="text-slate-500" -
+            - elsif runway < 1
+              span class="font-medium text-rose-300" Under 1 day
+            - else
+              span class="text-slate-300" = "#{runway} days"
+          td class="px-4 py-3 text-slate-400"
+            = @hold_counts.fetch(account.id, 0)
+
+= render "shared/pagination", pagy: @pagy

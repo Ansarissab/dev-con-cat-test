@@ -1,0 +1,64 @@
+- if @account.errors.any?
+  div class="rounded-xl border border-rose-800 bg-rose-950 px-4 py-3 text-sm text-rose-300"
+    p class="font-medium" The account could not be saved.
+    ul class="mt-2 list-inside list-disc"
+      - @account.errors.full_messages.each do |message|
+        li = message
+
+div class="grid gap-4 sm:grid-cols-2"
+  div
+    = form.label :company_name, class: "block text-sm font-medium text-slate-300"
+    = form.text_field :company_name, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :external_id, "External ID", class: "block text-sm font-medium text-slate-300"
+    = form.text_field :external_id, placeholder: "acct_example", class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :plan, class: "block text-sm font-medium text-slate-300"
+    = form.select :plan, options_for_select(Account::PLANS.keys.map { |plan| [ plan.to_s.humanize, plan ] }, @account.plan), {}, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :status, class: "block text-sm font-medium text-slate-300"
+    = form.select :status, options_for_select(Account::STATUSES.keys.map { |status| [ status.to_s.humanize, status ] }, @account.status), {}, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :monthly_credit_allowance, class: "block text-sm font-medium text-slate-300"
+    = form.number_field :monthly_credit_allowance, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :credits_used_this_cycle, class: "block text-sm font-medium text-slate-300"
+    = form.number_field :credits_used_this_cycle, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :credits_remaining, class: "block text-sm font-medium text-slate-300"
+    = form.number_field :credits_remaining, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :avg_daily_burn, class: "block text-sm font-medium text-slate-300"
+    = form.number_field :avg_daily_burn, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :cycle_start, class: "block text-sm font-medium text-slate-300"
+    = form.date_field :cycle_start, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :cycle_end, class: "block text-sm font-medium text-slate-300"
+    = form.date_field :cycle_end, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div class="sm:col-span-2"
+    = form.label :billing_contact, class: "block text-sm font-medium text-slate-300"
+    = form.email_field :billing_contact, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+fieldset class="rounded-xl border border-slate-800 p-4"
+  legend class="px-1 text-sm font-medium text-slate-300" Detection layers
+  p class="mt-1 text-xs text-slate-500" Layers enabled for this account. Pixels can select a subset.
+  = hidden_field_tag "account[layer_ids][]", ""
+  div class="mt-4 grid gap-3 sm:grid-cols-2"
+    - @layers.each do |layer|
+      label class="flex items-center gap-2 text-sm"
+        = check_box_tag "account[layer_ids][]", layer.id, @selected_layer_ids.include?(layer.id), class: "rounded border-slate-700 bg-slate-900"
+        span = layer.name
+        span class="text-xs text-slate-500" = "#{layer.credit_cost} credits"
+
+= form.submit submit_label, class: "rounded-lg bg-emerald-500 px-5 py-2.5 font-medium text-slate-950 hover:bg-emerald-400"

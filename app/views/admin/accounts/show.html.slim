@@ -1,0 +1,122 @@
+= back_link "Back to accounts", admin_accounts_path
+
+div class="mt-4 flex flex-wrap items-start justify-between gap-4"
+  div
+    h1 class="text-3xl font-semibold tracking-tight" = @account.company_name
+    p class="mt-2 font-mono text-sm text-slate-400" = @account.public_id
+  div class="flex items-center gap-3"
+    = account_status_badge(@account.status)
+    = link_to "Edit", edit_admin_account_path(@account), class: "rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-white"
+
+section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Plan
+    p class="mt-2 font-medium" = @account.plan.humanize
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Credits remaining
+    p class="mt-2 font-medium" = number_with_delimiter(@account.credits_remaining)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Burn / day
+    p class="mt-2 font-medium" = number_with_delimiter(@account.avg_daily_burn)
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Runway
+    - runway = @account.runway_days
+    - if runway.nil?
+      p class="mt-2 font-medium" -
+    - elsif runway < 1
+      p class="mt-2 font-medium text-rose-300" Under 1 day
+    - else
+      p class="mt-2 font-medium" = "#{runway} days"
+
+section class="mt-4 grid gap-4 sm:grid-cols-3"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Billing cycle
+    p class="mt-2 font-medium" = "#{@account.cycle_start || '-'} to #{@account.cycle_end || '-'}"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Allowance
+    p class="mt-2 font-medium" = "#{number_with_delimiter(@account.credits_used_this_cycle)} used of #{number_with_delimiter(@account.monthly_credit_allowance)}"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Billing contact
+    p class="mt-2 font-medium" = @account.billing_contact.presence || "-"
+
+section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-5"
+  p class="text-xs uppercase tracking-widest text-slate-500" Enabled detection layers
+  div class="mt-3 flex flex-wrap gap-2"
+    - @account.enabled_layer_keys.each do |key|
+      span class="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300" = key
+    - if @account.enabled_layer_keys.empty?
+      span class="text-sm text-slate-500" No layers enabled.
+
+section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  div class="border-b border-slate-800 bg-slate-900 px-4 py-3"
+    h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500" Users
+  table class="w-full text-left text-sm"
+    tbody class="divide-y divide-slate-800"
+      - @users.each do |user|
+        tr
+          td class="px-4 py-3 font-medium" = user.name
+          td class="px-4 py-3 text-slate-400" = user.email
+          td class="px-4 py-3 text-slate-500" = user.role.humanize
+      - if @users.empty?
+        tr
+          td class="px-4 py-3 text-slate-500" No users.
+
+section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  div class="border-b border-slate-800 bg-slate-900 px-4 py-3"
+    h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500" Pixels
+  table class="w-full text-left text-sm"
+    tbody class="divide-y divide-slate-800"
+      - @pixels.each do |pixel|
+        tr
+          td class="px-4 py-3 font-medium"
+            = link_to pixel.name, pixel_path(pixel), class: "hover:text-emerald-300"
+          td class="px-4 py-3 font-mono text-xs text-slate-400" = pixel.public_id
+          td class="px-4 py-3 text-slate-500" = pixel.allowed_domains.join(", ").presence || "Any origin"
+      - if @pixels.empty?
+        tr
+          td class="px-4 py-3 text-slate-500" No pixels.
+
+section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  div class="border-b border-slate-800 bg-slate-900 px-4 py-3"
+    h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500" Recent verifications
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Lead
+        th class="px-4 py-3" Verdict
+        th class="px-4 py-3" Score
+        th class="px-4 py-3" Status
+    tbody class="divide-y divide-slate-800"
+      - @verifications.each do |verification|
+        tr
+          td class="px-4 py-3"
+            - if verification.lead
+              = link_to "Lead ##{verification.lead_id}", lead_path(verification.lead), class: "font-medium hover:text-emerald-300"
+          td class="px-4 py-3"
+            = verdict_badge(verification.verdict)
+          td class="px-4 py-3 text-slate-400" = verification.score
+          td class="px-4 py-3 text-slate-500" = verification.status.humanize
+      - if @verifications.empty?
+        tr
+          td class="px-4 py-3 text-slate-500" No verifications.
+
+section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  div class="border-b border-slate-800 bg-slate-900 px-4 py-3"
+    h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500" Credit transactions
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Kind
+        th class="px-4 py-3" Amount
+        th class="px-4 py-3" Balance
+        th class="px-4 py-3" Description
+    tbody class="divide-y divide-slate-800"
+      - @credit_transactions.each do |transaction|
+        tr
+          td class="px-4 py-3" = transaction.kind.humanize
+          td class="px-4 py-3 text-slate-400" = transaction.amount
+          td class="px-4 py-3 text-slate-400" = transaction.balance_after
+          td class="px-4 py-3 text-slate-500" = transaction.description
+      - if @credit_transactions.empty?
+        tr
+          td class="px-4 py-3 text-slate-500" No credit transactions.

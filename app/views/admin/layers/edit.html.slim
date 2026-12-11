@@ -1,0 +1,26 @@
+= back_link "Back to layers", admin_layers_path
+
+h1 class="mt-4 text-3xl font-semibold tracking-tight" Edit layer
+p class="mt-2 text-sm text-slate-400" #{@layer.key}
+
+= form_with model: [ :admin, @layer ], class: "mt-8 max-w-xl space-y-5" do |form|
+  - if @layer.errors.any?
+    div class="rounded-xl border border-rose-800 bg-rose-950 px-4 py-3 text-sm text-rose-300"
+      ul class="list-inside list-disc"
+        - @layer.errors.full_messages.each do |message|
+          li = message
+
+  div
+    = form.label :name, class: "block text-sm font-medium text-slate-300"
+    = form.text_field :name, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div
+    = form.label :credit_cost, "Credits per check", class: "block text-sm font-medium text-slate-300"
+    = form.number_field :credit_cost, min: 0, class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
+
+  div class="flex items-center gap-2 text-sm text-slate-300"
+    input type="hidden" name="layer[active]" value="0"
+    input type="checkbox" name="layer[active]" value="1" checked=@layer.active class="rounded border-slate-700 bg-slate-900"
+    span Active
+
+  = form.submit "Save layer", class: "rounded-lg bg-emerald-500 px-5 py-2.5 font-medium text-slate-950 hover:bg-emerald-400"

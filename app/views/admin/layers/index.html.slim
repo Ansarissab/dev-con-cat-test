@@ -1,0 +1,25 @@
+div
+  h1 class="text-3xl font-semibold tracking-tight" Detection layers
+  p class="mt-2 text-sm text-slate-400" Global layer catalog and the credit cost of each check.
+
+div class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Layer
+        th class="px-4 py-3" Key
+        th class="px-4 py-3" Credits
+        th class="px-4 py-3" Status
+        th class="px-4 py-3"
+    tbody class="divide-y divide-slate-800"
+      - @layers.each do |layer|
+        tr class="hover:bg-slate-900/60"
+          td class="px-4 py-3 font-medium" = layer.name
+          td class="px-4 py-3 font-mono text-xs text-slate-400" = layer.key
+          td class="px-4 py-3 text-slate-300" = layer.credit_cost
+          td class="px-4 py-3"
+            = status_badge(layer.active ? "Active" : "Inactive", layer.active ? "border-emerald-800 bg-emerald-950 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-400")
+          td class="px-4 py-3 text-right"
+            = link_to "Edit", edit_admin_layer_path(layer), class: "text-sm text-slate-400 hover:text-slate-200"
+
+= render "shared/pagination", pagy: @pagy

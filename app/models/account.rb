@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class Account < ApplicationRecord
+  include PubliclyIdentifiable
+
+  public_id_prefix "acct_"
+
   PLANS = { starter: 0, growth: 1, enterprise: 2 }.freeze
   STATUSES = { active: 0, past_due: 1, canceled: 2 }.freeze
 
@@ -32,5 +36,15 @@ class Account < ApplicationRecord
 
   def low_credits?
     credits_remaining <= avg_daily_burn
+  end
+
+  def runway_days
+    return nil if avg_daily_burn.zero?
+
+    (credits_remaining.to_f / avg_daily_burn).round(1)
+  end
+
+  def at_risk?
+    past_due? || low_credits?
   end
 end
