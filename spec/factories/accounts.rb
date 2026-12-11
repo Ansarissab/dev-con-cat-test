@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 FactoryBot.define do
   factory :account do
     sequence(:company_name) { |n| "Account #{n}" }

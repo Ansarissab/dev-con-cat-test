@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Account < ApplicationRecord
   PLANS = { starter: 0, growth: 1, enterprise: 2 }.freeze
   STATUSES = { active: 0, past_due: 1, canceled: 2 }.freeze
