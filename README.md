@@ -67,3 +67,16 @@ git branch -M main
 git remote add origin git@github.com:YOUR-ORG/super-pixel-assignment.git
 git push -u origin main
 ```
+
+## Running this solution
+
+This repo now contains a working solution. Full design notes and trade-offs are in [SOLUTION.md](SOLUTION.md).
+
+```bash
+bundle install
+bin/rails db:prepare
+bin/rails db:seed
+bin/dev
+```
+
+Open <http://localhost:3000>. Guests land on the demo pixel page, and `/users/sign_in` leads to the CRM, pixels, credits and the super-admin dashboard. Redis must be running for Sidekiq. Seeded users share the password `Password123!`, for example `admin@catchingconsent.example` for the super admin.
