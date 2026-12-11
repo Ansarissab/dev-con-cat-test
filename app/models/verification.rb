@@ -3,11 +3,11 @@
 class Verification < ApplicationRecord
   acts_as_tenant :account
 
-  STATUSES = { queued: 0, running: 1, completed: 2, failed: 3, blocked: 4 }.freeze
-  VERDICTS = { pending: 0, accepted: 1, review: 2, rejected: 3 }.freeze
+  STATUSES = { pending: 0, running: 1, completed: 2, failed: 3, on_hold: 4 }.freeze
+  VERDICTS = { unrated: 0, accept: 1, review: 2, reject: 3 }.freeze
 
   enum :status, STATUSES
-  enum :verdict, VERDICTS
+  enum :verdict, VERDICTS, scopes: false
 
   belongs_to :account
   belongs_to :lead
@@ -22,5 +22,5 @@ class Verification < ApplicationRecord
   validates :credits_charged, numericality: { greater_than_or_equal_to: 0, only_integer: true }
 
   scope :recent, -> { order(created_at: :desc) }
-  scope :finished, -> { where(status: %i[completed failed blocked]) }
+  scope :finished, -> { where(status: %i[completed failed on_hold]) }
 end

@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 class Lead < ApplicationRecord
+  include PubliclyIdentifiable
+
+  public_id_prefix "L-"
+
   acts_as_tenant :account
 
-  STATUSES = { received: 0, processing: 1, processed: 2, failed: 3, blocked: 4 }.freeze
+  STATUSES = { received: 0, verifying: 1, completed: 2, failed: 3, on_hold: 4 }.freeze
 
   enum :status, STATUSES
 
@@ -28,6 +32,8 @@ class Lead < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
 
   def latest_verification
+    return verifications.max_by(&:created_at) if verifications.loaded?
+
     verifications.order(created_at: :desc).first
   end
 end

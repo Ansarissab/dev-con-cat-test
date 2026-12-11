@@ -5,8 +5,8 @@ FactoryBot.define do
     lead
     account { lead.account }
     consensus_policy { nil }
-    status { :queued }
-    verdict { :pending }
+    status { :pending }
+    verdict { :unrated }
     score { 0 }
     reason_codes { [] }
     policy_snapshot { {} }

@@ -8,9 +8,9 @@ RSpec.describe Verification, type: :model do
   let(:lead) { create(:lead, account: account, pixel: pixel) }
   let(:verification) { create(:verification, lead: lead) }
 
-  it "starts queued and unrated" do
-    expect(verification).to be_queued
+  it "starts pending and unrated" do
     expect(verification).to be_pending
+    expect(verification.verdict).to eq("unrated")
   end
 
   it "rejects a score above 100" do
