@@ -4,7 +4,7 @@ class ConsensusPolicy < ApplicationRecord
   acts_as_tenant :account
 
   DEFAULT_CONFIG = {
-    "hard_stops" => %w[blacklist_litigator dnc_blocked trusted_form_invalid exact_duplicate],
+    "hard_stops" => %w[blacklist_alliance dnc trustedform duplicate_detection anura voice],
     "weights" => {
       "vpn_proxy" => 10,
       "anura" => 15,
