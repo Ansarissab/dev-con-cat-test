@@ -78,23 +78,11 @@ section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             td class="px-4 py-3"
               p class="font-medium" = result.layer&.name || result.layer_key.humanize
               p class="font-mono text-xs text-slate-500" = result.layer_key
-            td class="px-4 py-3 text-slate-400" = result.state.humanize
+            td class="px-4 py-3 text-slate-400" = layer_state_label(result.state)
             td class="px-4 py-3" = outcome_badge(result.outcome)
             td class="px-4 py-3 text-slate-400" = result.weight
             td class="px-4 py-3 text-slate-400" = result.points
             td class="px-4 py-3 text-slate-500" = result.detail
-
-section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
-  h2 class="text-lg font-semibold" Activity
-  ul class="mt-4 space-y-3"
-    - @activities.each do |activity|
-      li class="flex items-start gap-3 text-sm"
-        span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
-        div
-          p class="text-slate-300" = activity.message.presence || activity.kind.humanize
-          p class="text-xs text-slate-500" = "#{activity.kind.humanize} · #{activity.occurred_at.strftime("%b %-d, %H:%M:%S")}"
-    - if @activities.empty?
-      li class="text-sm text-slate-500" No activity recorded.
 
 - if @certificate
   section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
@@ -108,3 +96,15 @@ section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
         = link_to "View certificate", consent_certificate_path(@certificate), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-slate-500 hover:text-white"
 - else
   p class="mt-6 text-sm text-slate-500" No certificate was issued for this lead.
+
+section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+  h2 class="text-lg font-semibold" Activity
+  ul class="mt-4 space-y-3"
+    - @activities.each do |activity|
+      li class="flex items-start gap-3 text-sm"
+        span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
+        div
+          p class="text-slate-300" = activity.message.presence || activity.kind.humanize
+          p class="text-xs text-slate-500" = "#{activity.kind.humanize} · #{activity.occurred_at.strftime("%b %-d, %H:%M:%S")}"
+    - if @activities.empty?
+      li class="text-sm text-slate-500" No activity recorded.

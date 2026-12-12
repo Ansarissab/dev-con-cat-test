@@ -69,6 +69,18 @@ module ApplicationHelper
     status_badge(outcome.to_s.humanize, tone)
   end
 
+  LAYER_STATE_LABELS = {
+    "not_enabled" => "Not enabled",
+    "not_applicable" => "Not applicable",
+    "succeeded" => "Verdict returned",
+    "errored" => "Errored",
+    "unavailable" => "Unavailable"
+  }.freeze
+
+  def layer_state_label(state)
+    LAYER_STATE_LABELS.fetch(state.to_s, state.to_s.humanize)
+  end
+
   def lead_status_badge(status)
     tone = LEAD_STATUS_TONES.fetch(status.to_s, LEAD_STATUS_TONES["received"])
     status_badge(status.to_s.humanize, tone)
