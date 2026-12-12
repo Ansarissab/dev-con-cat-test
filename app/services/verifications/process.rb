@@ -21,6 +21,8 @@ module Verifications
       @lead.update!(status: :verifying)
       record_activity(verification, "verification_started", "Verification started")
 
+      return place_on_hold(verification, "account_canceled", "On hold: the account is canceled.") if @account.canceled?
+
       estimate = estimated_cost
       charge(verification, estimate)
       return verification if verification.reload.on_hold?
@@ -36,7 +38,8 @@ module Verifications
       settle(verification, estimate, actual)
       settled = true
       Certificates::Issue.new(verification.reload).call
-      record_activity(verification, "certificate_issued", "Consent certificate issued")
+      record_activity(verification, "certificate_issued", "Consent certificate issued",
+                      initiator: "system", result: "success")
       @lead.update!(status: :completed)
 
       verification.reload
@@ -71,15 +74,22 @@ module Verifications
     def charge(verification, amount)
       Credits::Charge.new.call(account: @account, verification: verification, amount: amount)
     rescue Credits::InsufficientCredits
+      place_on_hold(verification, "insufficient_credits",
+                    "On hold: the account does not have enough credits.")
+    end
+
+    def place_on_hold(verification, reason, summary)
       verification.update!(
         status: :on_hold,
         verdict: :review,
-        reason_codes: [ "insufficient_credits" ],
-        summary: "On hold: the account does not have enough credits.",
+        reason_codes: [ reason ],
+        summary: summary,
         completed_at: Time.current
       )
       @lead.update!(status: :on_hold)
-      record_activity(verification, "verification_blocked", "On hold: insufficient credits")
+      record_activity(verification, "verification_blocked", summary,
+                      initiator: "credits", result: "on_hold")
+      verification
     end
 
     def persist_results(verification, outcomes)
@@ -99,7 +109,9 @@ module Verifications
           "layer_result",
           "#{layer_key}: #{outcome.outcome}",
           payload: { layer_key: layer_key, state: outcome.state.to_s,
-                     outcome: outcome.outcome.to_s, detail: outcome.detail }
+                     outcome: outcome.outcome.to_s, detail: outcome.detail },
+          initiator: "layer:#{layer_key}",
+          result: outcome.outcome.to_s
         )
       end
     end
@@ -122,10 +134,13 @@ module Verifications
       )
       record_activity(verification, "verdict", decision.summary,
                       payload: { verdict: decision.verdict.to_s, score: decision.score.to_s,
-                                 reason_codes: decision.reason_codes })
+                                 reason_codes: decision.reason_codes },
+                      initiator: "consensus", result: decision.verdict.to_s)
     end
 
     def settle(verification, estimate, actual)
+      actual = 0 if verification.reason_codes.include?("hard_stop:duplicate_detection")
+
       Credits::Refund.new.call(account: @account, verification: verification,
                                amount: estimate - actual)
       verification.update!(credits_charged: actual)
@@ -139,7 +154,8 @@ module Verifications
                                   summary: "Failed: #{error.class}",
                                   completed_at: Time.current)
       @lead.update_columns(status: Lead.statuses[:failed])
-      record_activity(verification, "verdict", "Verification failed: #{error.class}")
+      record_activity(verification, "verdict", "Verification failed: #{error.class}",
+                      initiator: "system", result: "failed")
     rescue StandardError => cleanup_error
       Rails.logger.error("Verification cleanup failed: #{cleanup_error.message}")
     end
@@ -153,14 +169,16 @@ module Verifications
       Credits::Refund.new.call(account: @account, verification: verification, amount: remaining)
     end
 
-    def record_activity(verification, kind, message, payload: {})
+    def record_activity(verification, kind, message, payload: {}, initiator: "system", result: "info")
       Activity.record!(
         account: @account,
         lead: @lead,
         verification: verification,
         kind: kind,
         message: message,
-        payload: payload
+        payload: payload,
+        initiator: initiator,
+        result: result
       )
     end
   end

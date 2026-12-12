@@ -48,6 +48,22 @@ RSpec.describe Verifications::Process do
       expect(verification.score).to eq(0)
       expect(verification.reason_codes).to include("hard_stop:duplicate_detection")
     end
+
+    it "does not charge the buyer for the duplicate" do
+      expect { verification }.not_to change { account.reload.credits_remaining }
+      expect(verification.credits_charged).to eq(0)
+    end
+  end
+
+  context "when the account is canceled" do
+    before { account.update!(status: :canceled) }
+
+    it "places the run on hold without charging" do
+      expect(verification).to be_on_hold
+      expect(verification.credits_charged).to eq(0)
+      expect(verification.credit_transactions).to be_empty
+      expect(lead.reload).to be_on_hold
+    end
   end
 
   context "when the account has no credits" do
