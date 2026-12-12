@@ -16,7 +16,7 @@
               data-pixel-id="px_9f2a01"
               data-endpoint="https://your-rails-app.example/api/pixel"></script>
     -->
-    <script src="/super-pixel.js?v=2" data-pixel-id="px_9f2a01" data-endpoint="/pixel"></script>
+    <script src="/super-pixel.js?v=<%= File.mtime(Rails.root.join("public/super-pixel.js")).to_i %>" data-pixel-id="px_9f2a01" data-endpoint="/pixel"></script>
 
     <style>
       :root {
@@ -134,23 +134,23 @@
         <p class="sub">
           Demo funnel. The <code>super-pixel.js</code> tag in the head is watching
           this form. Fill it out and hit submit to see every detection layer report
-          live in the panel on the right.
+          live in the panel on the right. Demo profile: <code><%= @demo_profile["lead_id"] %></code>.
         </p>
       </header>
 
       <!-- Buyer's lead form. data-pixel-form auto-attaches the pixel. -->
       <form class="card" data-pixel-form data-pixel-demo>
         <label for="first_name">First name</label>
-        <input id="first_name" name="first_name" autocomplete="given-name" value="Maria" />
+        <input id="first_name" name="first_name" autocomplete="given-name" value="<%= @demo_profile["first_name"] %>" />
 
         <label for="last_name">Last name</label>
-        <input id="last_name" name="last_name" autocomplete="family-name" value="Gonzalez" />
+        <input id="last_name" name="last_name" autocomplete="family-name" value="<%= @demo_profile["last_name"] %>" />
 
         <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" value="maria.gonzalez@gmail.com" />
+        <input id="email" name="email" type="email" autocomplete="email" value="<%= @demo_profile["email"] %>" />
 
         <label for="phone">Phone</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 555 0142" value="+13105550142" />
+        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 555 555 0142" value="<%= @demo_profile["phone"] %>" />
 
         <label class="consent">
           <input type="checkbox" name="consent" />
