@@ -24,11 +24,7 @@ Rails.application.routes.draw do
 
   resource :credits, only: [ :show ]
 
-  resources :leads, only: [ :index, :show ] do
-    member do
-      post :rerun
-    end
-  end
+  resources :leads, only: [ :index, :show ]
   resources :pixels, only: [ :index, :show, :new, :create, :edit, :update ]
   resources :consent_certificates, only: [ :show ]
 

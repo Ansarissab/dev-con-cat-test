@@ -24,14 +24,6 @@ class LeadsController < ApplicationController
     @activities = @lead.activities.chronological.limit(50)
   end
 
-  def rerun
-    @lead = policy_scope(Lead).find(params[:id])
-    authorize @lead
-    VerificationJob.perform_later(@lead.id)
-
-    redirect_to lead_path(@lead), notice: "Verification queued."
-  end
-
   private
 
   def load_leads

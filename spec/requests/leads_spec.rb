@@ -79,29 +79,6 @@ RSpec.describe "Leads", type: :request do
     expect(response.body).to include("Next")
   end
 
-  it "lets an account admin re-run a verification" do
-    lead = create_lead(account_a)
-    admin = create(:user, :account_admin, account: account_a)
-    sign_in admin
-
-    expect {
-      post rerun_lead_path(lead)
-    }.to have_enqueued_job(VerificationJob).with(lead.id)
-
-    expect(response).to redirect_to(lead_path(lead))
-  end
-
-  it "forbids a member from re-running a verification" do
-    lead = create_lead(account_a)
-    sign_in user_a
-
-    expect {
-      post rerun_lead_path(lead)
-    }.not_to have_enqueued_job(VerificationJob)
-
-    expect(response).to have_http_status(:redirect)
-  end
-
   it "lets a super admin see every account" do
     lead_a = create_lead(account_a)
     lead_b = create_lead(account_b)
