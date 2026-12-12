@@ -6,7 +6,8 @@ module Admin
 
     def index
       authorize Account
-      @pagy, @accounts = pagy(:offset, policy_scope(Account).order(:company_name), limit: 20)
+      @pagy, accounts = pagy(:offset, policy_scope(Account).includes(account_layers: :layer).order(:company_name), limit: 20)
+      @accounts = ActsAsTenant.without_tenant { accounts.to_a }
       @total_credits = Account.sum(:credits_remaining)
       @past_due_count = Account.past_due.count
       @at_risk_count = Account.all.count(&:at_risk?)

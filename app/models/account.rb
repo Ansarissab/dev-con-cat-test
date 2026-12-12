@@ -31,7 +31,15 @@ class Account < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0 }
 
   def enabled_layer_keys
-    account_layers.enabled.includes(:layer).map { |entry| entry.layer.key }
+    entries = ActsAsTenant.without_tenant do
+      if account_layers.loaded?
+        account_layers.select(&:enabled?).to_a
+      else
+        account_layers.enabled.includes(:layer).to_a
+      end
+    end
+
+    entries.map { |entry| entry.layer.key }
   end
 
   def low_credits?
