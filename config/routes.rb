@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   end
 
   resource :credits, only: [ :show ]
+  resources :activities, only: [ :index ]
 
   resources :leads, only: [ :index, :show ]
   resources :pixels, only: [ :index, :show, :new, :create, :edit, :update ]

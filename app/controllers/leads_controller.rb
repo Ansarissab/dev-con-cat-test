@@ -21,7 +21,7 @@ class LeadsController < ApplicationController
     @verification = @lead.latest_verification
     @certificate = @lead.consent_certificate
     @layer_results = @verification&.layer_results&.order(:id) || LayerResult.none
-    @activities = @lead.activities.chronological.limit(50)
+    @activities = @lead.activities.recent.limit(50)
   end
 
   private

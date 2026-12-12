@@ -36,7 +36,9 @@ module Visits
         account: @pixel.account,
         kind: "session_started",
         message: "Pixel session started",
-        payload: { session_id: visit.session_id, page_url: visit.page_url }
+        payload: { session_id: visit.session_id, page_url: visit.page_url },
+        initiator: "pixel",
+        result: "info"
       )
     end
   end

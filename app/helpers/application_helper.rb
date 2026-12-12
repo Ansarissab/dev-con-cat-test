@@ -69,6 +69,23 @@ module ApplicationHelper
     status_badge(outcome.to_s.humanize, tone)
   end
 
+  ACTIVITY_RESULT_TONES = {
+    "info" => "border-slate-700 bg-slate-900 text-slate-400",
+    "success" => "border-emerald-800 bg-emerald-950 text-emerald-300",
+    "passed" => "border-emerald-800 bg-emerald-950 text-emerald-300",
+    "accept" => "border-emerald-800 bg-emerald-950 text-emerald-300",
+    "warning" => "border-amber-800 bg-amber-950 text-amber-300",
+    "on_hold" => "border-amber-800 bg-amber-950 text-amber-300",
+    "review" => "border-amber-800 bg-amber-950 text-amber-300",
+    "failed" => "border-rose-800 bg-rose-950 text-rose-300",
+    "reject" => "border-rose-800 bg-rose-950 text-rose-300"
+  }.freeze
+
+  def activity_result_badge(result)
+    tone = ACTIVITY_RESULT_TONES.fetch(result.to_s, ACTIVITY_RESULT_TONES["info"])
+    status_badge(result.to_s.humanize, tone)
+  end
+
   LAYER_STATE_LABELS = {
     "not_enabled" => "Not enabled",
     "not_applicable" => "Not applicable",

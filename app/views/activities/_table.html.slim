@@ -1,0 +1,37 @@
+- show_account = local_assigns.fetch(:show_account, false)
+- show_lead = local_assigns.fetch(:show_lead, true)
+
+div class="overflow-hidden rounded-2xl border border-slate-800"
+  table class="w-full text-left text-sm"
+    thead class="bg-slate-900 text-xs uppercase tracking-widest text-slate-500"
+      tr
+        th class="px-4 py-3" Time
+        th class="px-4 py-3" Event
+        th class="px-4 py-3" Initiator
+        - if show_account
+          th class="px-4 py-3" Account
+        - if show_lead
+          th class="px-4 py-3" Lead
+        th class="px-4 py-3" Result
+    tbody class="divide-y divide-slate-800"
+      - activities.each do |activity|
+        tr
+          td class="whitespace-nowrap px-4 py-3 text-xs text-slate-500"
+            = activity.occurred_at.strftime("%b %-d, %Y %H:%M:%S")
+          td class="px-4 py-3"
+            p class="font-medium text-slate-300" = activity.kind.humanize
+            - if activity.message.present?
+              p class="text-xs text-slate-500" = activity.message
+          td class="px-4 py-3 text-slate-400" = activity.initiator
+          - if show_account
+            td class="px-4 py-3 text-slate-400" = activity.account.company_name
+          - if show_lead
+            td class="px-4 py-3"
+              - if activity.lead
+                = link_to activity.lead.public_id, lead_path(activity.lead), class: "text-slate-400 hover:text-slate-200"
+              - else
+                span class="text-slate-600" -
+          td class="px-4 py-3" = activity_result_badge(activity.result)
+      - if activities.empty?
+        tr
+          td colspan="6" class="px-4 py-6 text-sm text-slate-500" No activity yet.

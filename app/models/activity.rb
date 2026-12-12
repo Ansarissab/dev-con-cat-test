@@ -18,13 +18,16 @@ class Activity < ApplicationRecord
   scope :chronological, -> { order(occurred_at: :asc) }
   scope :recent, -> { order(occurred_at: :desc) }
 
-  def self.record!(account:, kind:, message: nil, lead: nil, verification: nil, payload: {})
+  def self.record!(account:, kind:, message: nil, lead: nil, verification: nil,
+                   payload: {}, initiator: "system", result: "info")
     account.activities.create!(
       lead: lead,
       verification: verification,
       kind: kind,
       message: message,
       payload: payload,
+      initiator: initiator,
+      result: result,
       occurred_at: Time.current
     )
   end

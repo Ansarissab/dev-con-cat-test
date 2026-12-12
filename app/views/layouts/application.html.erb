@@ -35,6 +35,7 @@
           <% if user_signed_in? %>
             <%= link_to "Leads", leads_path, class: "text-slate-400 hover:text-slate-100" %>
             <%= link_to "Pixels", pixels_path, class: "text-slate-400 hover:text-slate-100" %>
+            <%= link_to "Activity", activities_path, class: "text-slate-400 hover:text-slate-100" %>
             <% unless current_user.super_admin? %>
               <%= link_to "Credits", credits_path, class: "text-slate-400 hover:text-slate-100" %>
             <% end %>

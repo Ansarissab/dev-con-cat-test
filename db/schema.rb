@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_081500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_081700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_081500) do
     t.datetime "occurred_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "initiator", default: "system", null: false
+    t.string "result", default: "info", null: false
+    t.index ["account_id", "occurred_at"], name: "index_activities_on_account_id_and_occurred_at"
     t.index ["account_id"], name: "index_activities_on_account_id"
     t.index ["lead_id", "occurred_at"], name: "index_activities_on_lead_id_and_occurred_at"
     t.index ["lead_id"], name: "index_activities_on_lead_id"

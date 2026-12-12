@@ -19,5 +19,12 @@ div class="flex flex-wrap items-start justify-between gap-6"
     div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
       p class="text-xs uppercase tracking-widest text-slate-500" Status
       p class="mt-2 font-medium" = @account.status.humanize
+
+  section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+    div class="flex flex-wrap items-center justify-between gap-3"
+      h2 class="text-lg font-semibold" Recent activity
+      = link_to "View all", activities_path, class: "text-sm text-slate-400 hover:text-slate-200"
+    div class="mt-4"
+      = render "activities/table", activities: @recent_activities, show_lead: true
 - else
   p class="mt-8 text-sm text-slate-400" Platform operator view. Account switching comes next.

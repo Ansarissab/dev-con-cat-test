@@ -51,7 +51,9 @@ module Leads
         lead: lead,
         kind: "lead_received",
         message: "Lead received from pixel #{@pixel.public_id}",
-        payload: { email: lead.email, phone: lead.phone }
+        payload: { email: lead.email, phone: lead.phone },
+        initiator: "pixel",
+        result: "info"
       )
     end
   end
