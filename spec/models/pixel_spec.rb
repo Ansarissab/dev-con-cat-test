@@ -28,6 +28,14 @@ RSpec.describe Pixel, type: :model do
     expect(pixel.allowed_domains).to eq(%w[example.com solar.example.com])
   end
 
+  it "requires at least one allowed domain" do
+    pixel = build(:pixel, account: account)
+    pixel.allowed_domains_text = ""
+
+    expect(pixel).not_to be_valid
+    expect(pixel.errors[:allowed_domains]).to be_present
+  end
+
   it "rejects an invalid allowed domain" do
     pixel = build(:pixel, account: account)
     pixel.allowed_domains_text = "not a host"

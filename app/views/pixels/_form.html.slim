@@ -17,7 +17,7 @@ div
 div
   = form.label :allowed_domains_text, "Allowed domains", class: "block text-sm font-medium text-slate-300"
   = form.text_field :allowed_domains_text, placeholder: "solar-savings.example.com, www.example.com", class: "mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
-  p class="mt-2 text-xs text-slate-500" Comma separated. Leave blank to allow any origin.
+  p class="mt-2 text-xs text-slate-500" Comma separated. At least one domain is required.
 
 - if @layers.present?
   - layer_controller = current_user.super_admin? && @pixel.new_record?

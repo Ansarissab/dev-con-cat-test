@@ -6,6 +6,7 @@ module Pixels
 
     before_action :set_pixel
     before_action :verify_origin
+    rate_limit to: 120, within: 1.minute, only: :create
 
     private
 

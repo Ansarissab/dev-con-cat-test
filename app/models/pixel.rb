@@ -14,6 +14,7 @@ class Pixel < ApplicationRecord
   has_many :layers, through: :pixel_layers
 
   validates :name, presence: true
+  validates :allowed_domains, presence: true
 
   validate :allowed_domains_must_be_hosts
 

@@ -79,6 +79,21 @@ RSpec.describe "Leads", type: :request do
     expect(response.body).to include("Next")
   end
 
+  it "escapes the search value in pagination links" do
+    ActsAsTenant.with_tenant(account_a) do
+      pixel = create(:pixel, account: account_a)
+      21.times do
+        create(:lead, account: account_a, pixel: pixel,
+                      email: "x<script>alert(1)</script>@example.com")
+      end
+    end
+    sign_in user_a
+
+    get leads_path(q: "<script>alert(1)</script>")
+
+    expect(response.body).not_to include("<script>alert(1)</script>")
+  end
+
   it "lets a super admin see every account" do
     lead_a = create_lead(account_a)
     lead_b = create_lead(account_b)

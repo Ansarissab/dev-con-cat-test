@@ -4,6 +4,8 @@ module Pixels
   class LeadsController < BaseController
     include ActionController::Live
 
+    rate_limit to: 30, within: 1.minute, only: :activity
+
     FIELD_KEYS = %i[
       first_name last_name email phone consent campaign landing_page_url
       trusted_form_cert_url

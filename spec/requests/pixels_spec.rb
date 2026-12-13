@@ -79,7 +79,10 @@ RSpec.describe "Pixels", type: :request do
     end
 
     sign_in admin_a
-    post pixels_path, params: { pixel: { name: "Layer pixel", layer_ids: [ "", anura.id.to_s ] } }
+    post pixels_path, params: {
+      pixel: { name: "Layer pixel", allowed_domains_text: "example.com",
+               layer_ids: [ "", anura.id.to_s ] }
+    }
 
     pixel = ActsAsTenant.with_tenant(account_a) { Pixel.find_by!(name: "Layer pixel") }
     expect(pixel.enabled_layer_keys).to contain_exactly("anura")
