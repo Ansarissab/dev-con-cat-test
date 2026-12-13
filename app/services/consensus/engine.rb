@@ -9,6 +9,7 @@ module Consensus
       @weights = config.fetch("weights")
       @hard_stops = config.fetch("hard_stops")
       @hard_stop_warnings = config.fetch("hard_stop_warnings", [])
+      @non_blocking_warnings = config.fetch("non_blocking_warnings", [])
       @thresholds = config.fetch("thresholds")
       @fail_modes = config.fetch("fail_modes")
     end
@@ -106,7 +107,8 @@ module Consensus
       return :review if weight_total.zero?
 
       blocking_signal = entries.any? do |entry|
-        entry[:warning] || entry[:failed] || entry[:fail_closed]
+        entry[:failed] || entry[:fail_closed] ||
+          (entry[:warning] && !@non_blocking_warnings.include?(entry[:layer_key]))
       end
 
       if score >= @thresholds.fetch("accept") && !blocking_signal

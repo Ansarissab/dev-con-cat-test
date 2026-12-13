@@ -47,6 +47,17 @@ RSpec.describe Consensus::Engine do
     expect(decision.hard_stop).to be(false)
   end
 
+  it "allows accept when the warning is configured as non blocking" do
+    decision = engine.call([
+      result("anura"),
+      result("trustedform"),
+      result("duplicate_detection", outcome: :warning)
+    ])
+
+    expect(decision).to be_accepted
+    expect(decision.reason_codes).to include("warning:duplicate_detection")
+  end
+
   it "caps a high score at review when a layer warns" do
     decision = engine.call([
       result("anura"),

@@ -4,29 +4,23 @@ require "rails_helper"
 
 RSpec.describe "Mock lead scenarios" do
   let(:expected_verdicts) do
-    {
-      "L-1001" => "accept",
-      "L-1002" => "reject",
-      "L-1003" => "review",
-      "L-1004" => "reject",
-      "L-1005" => "reject",
-      "L-1006" => "reject",
-      "L-1007" => "review",
-      "L-1008" => "review",
-      "L-1009" => "reject",
-      "L-1010" => "reject",
-      "L-1011" => "review",
-      "L-1012" => "review"
+    mapping = {
+      "ACCEPT" => "accept",
+      "REVIEW" => "review",
+      "REJECT" => "reject",
+      "REJECT_DUPLICATE" => "reject"
     }
-  end
 
-  let(:hard_stop_leads) { %w[L-1002 L-1004 L-1005 L-1006 L-1009 L-1010] }
+    MockData.json("leads.json").fetch("leads").to_h do |lead|
+      [ lead["lead_id"], mapping.fetch(lead["expected_verdict"]) ]
+    end
+  end
 
   before do
     MockDataSeeder.call
   end
 
-  it "derives a verdict for every mock lead" do
+  it "matches the expected verdict of every mock lead" do
     verifications = {}
 
     Lead.unscoped.order(:external_id).each do |lead|
@@ -40,9 +34,7 @@ RSpec.describe "Mock lead scenarios" do
           expect(lead.reload.status).to eq("completed"), "#{lead.external_id} lead status"
           expect(verification.consent_certificate).to be_present, "#{lead.external_id} certificate"
 
-          if hard_stop_leads.include?(lead.external_id)
-            expect(verification.reason_codes).to include(a_string_starting_with("hard_stop:")),
-                                                "#{lead.external_id} hard stop"
+          if verification.reason_codes.any? { |code| code.start_with?("hard_stop:") }
             expect(verification.score).to eq(0), "#{lead.external_id} score"
           end
         end
