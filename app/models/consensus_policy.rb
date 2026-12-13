@@ -50,6 +50,28 @@ class ConsensusPolicy < ApplicationRecord
   private
 
   def config_must_be_a_hash
-    errors.add(:config, "must be a hash") unless config.is_a?(Hash)
+    return errors.add(:config, "must be a hash") unless config.is_a?(Hash)
+
+    weights = config["weights"]
+    if weights && (!weights.is_a?(Hash) || weights.values.any? { |value| !value.is_a?(Numeric) || value.negative? })
+      errors.add(:config, "weights must be non-negative numbers")
+    end
+
+    thresholds = config["thresholds"]
+    if thresholds && (!thresholds.is_a?(Hash) ||
+                      !thresholds["accept"].is_a?(Numeric) ||
+                      !thresholds["review"].is_a?(Numeric) ||
+                      thresholds["accept"] < thresholds["review"])
+      errors.add(:config, "thresholds must include accept and review, with accept >= review")
+    end
+
+    fail_modes = config["fail_modes"]
+    if fail_modes && (!fail_modes.is_a?(Hash) || fail_modes.values.any? { |value| !%w[open closed].include?(value) })
+      errors.add(:config, "fail modes must be open or closed")
+    end
+
+    %w[hard_stops hard_stop_warnings non_blocking_warnings].each do |key|
+      errors.add(:config, "#{key} must be an array") if config[key] && !config[key].is_a?(Array)
+    end
   end
 end
