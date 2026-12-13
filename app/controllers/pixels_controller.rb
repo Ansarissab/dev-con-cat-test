@@ -17,6 +17,8 @@ class PixelsController < ApplicationController
     @pixel = policy_scope(Pixel).find(params[:id])
     authorize @pixel
     ActsAsTenant.current_tenant = @pixel.account
+    @lead_count = @pixel.leads.count
+    @recent_leads = @pixel.leads.order(created_at: :desc).limit(5)
   end
 
   def new

@@ -6,7 +6,7 @@ div class="mt-4 flex flex-wrap items-start justify-between gap-4"
     p class="mt-2 font-mono text-sm text-slate-400" = @account.public_id
   div class="flex items-center gap-3"
     = account_status_badge(@account.status)
-    = link_to "Edit", edit_admin_account_path(@account), class: "rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-white"
+    = link_to "Edit", edit_admin_account_path(@account), class: "rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-500 hover:text-slate-100"
 
 section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
   div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"

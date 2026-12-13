@@ -61,6 +61,12 @@ section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
     p class="text-xs uppercase tracking-widest text-slate-500" Session
     p class="mt-2 break-all font-mono text-xs" = @lead.visit&.session_id.presence || "-"
   div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Visit started
+    p class="mt-2 font-mono text-xs" = @visit&.started_at&.strftime("%b %-d, %Y %H:%M:%S") || "-"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+    p class="text-xs uppercase tracking-widest text-slate-500" Referrer
+    p class="mt-2 break-all text-xs text-slate-400" = @visit&.referrer.presence || "-"
+  div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
     p class="text-xs uppercase tracking-widest text-slate-500" Form dwell
     p class="mt-2 font-medium" = "#{number_with_delimiter(@lead.form_dwell_ms)} ms"
   div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
@@ -74,6 +80,22 @@ section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
   div class="rounded-2xl border border-slate-800 bg-slate-900 p-5"
     p class="text-xs uppercase tracking-widest text-slate-500" User agent
     p class="mt-2 break-all text-xs text-slate-400" = @lead.user_agent.presence || "-"
+
+section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+  h2 class="text-lg font-semibold" CRM matches
+  p class="mt-1 text-sm text-slate-400" Existing buyer records with the same phone or email.
+  - if @crm_matches.any?
+    ul class="mt-4 divide-y divide-slate-800"
+      - @crm_matches.each do |record|
+        li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+          div
+            p class="font-medium" = "#{record.first_name} #{record.last_name}"
+            p class="text-xs text-slate-500" = "#{record.email} · #{record.phone}"
+          div class="text-right"
+            p class="font-mono text-xs text-slate-500" = record.public_id
+            p class="text-xs text-slate-600" = record.recorded_at&.strftime("%b %-d, %Y %H:%M")
+  - else
+    p class="mt-4 text-sm text-slate-500" No CRM match for this lead.
 
 - if @verification
   section class="mt-6 overflow-hidden rounded-2xl border border-slate-800"
@@ -98,6 +120,12 @@ section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             td class="px-4 py-3 text-slate-400" = result.points
             td class="px-4 py-3 text-slate-500" = result.detail
 
+  div class="mt-3 space-y-2"
+    - @layer_results.each do |result|
+      details class="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3"
+        summary class="cursor-pointer text-sm text-slate-400" = "#{result.layer&.name || result.layer_key.humanize} raw payload"
+        pre class="mt-3 overflow-x-auto text-xs text-slate-500" = JSON.pretty_generate(result.raw_payload)
+
 - if @certificate
   section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6"
     div class="flex flex-wrap items-start justify-between gap-4"
@@ -107,7 +135,7 @@ section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         p class="text-sm text-slate-500" Issued #{@certificate.issued_at.strftime("%b %-d, %Y %H:%M")}
       div class="flex items-center gap-3"
         = link_to "Public verification", verify_certificate_path(@certificate.digest), class: "text-sm text-slate-400 hover:text-slate-200"
-        = link_to "View certificate", consent_certificate_path(@certificate), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-slate-500 hover:text-white"
+        = link_to "View certificate", consent_certificate_path(@certificate), class: "rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-slate-500 hover:text-slate-100"
 - else
   p class="mt-6 text-sm text-slate-500" No certificate was issued for this lead.
 
