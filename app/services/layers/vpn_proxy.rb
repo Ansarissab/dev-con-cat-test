@@ -12,10 +12,13 @@ module Layers
       signals << "datacenter" if payload["is_datacenter"]
       signals << "visit IP differs from submit IP" unless payload["site_visit_ip_matches_submit_ip"]
 
-      if signals.empty?
+      risk = payload["risk"]
+
+      if signals.empty? && (risk.blank? || risk == "low")
         Outcome.passed("No IP risk signals.", payload)
       else
-        Outcome.warning("IP signals: #{signals.join(', ')}.", payload)
+        detail = signals.any? ? signals.join(", ") : "risk #{risk}"
+        Outcome.warning("IP signals: #{detail}.", payload)
       end
     end
   end

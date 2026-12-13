@@ -17,6 +17,10 @@ module MockData
       @leads ||= json("leads.json").fetch("leads")
     end
 
+    def lead_profile(lead_id)
+      leads.find { |row| row["lead_id"] == lead_id }
+    end
+
     def lead_key(lead)
       return lead.external_id if lead.external_id.present?
 

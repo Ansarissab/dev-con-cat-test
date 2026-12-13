@@ -29,6 +29,13 @@ RSpec.describe "Layer evaluators" do
 
       expect(outcome.outcome).to eq(:passed)
     end
+
+    it "warns on medium risk without other signals" do
+      outcome = evaluate(described_class, "vpn_proxy", "L-1007")
+
+      expect(outcome.outcome).to eq(:warning)
+      expect(outcome.detail).to include("medium")
+    end
   end
 
   describe Layers::Anura do
@@ -56,6 +63,30 @@ RSpec.describe "Layer evaluators" do
 
     it "fails a mismatched certificate" do
       expect_outcome(described_class, "trustedform", "L-1010", :failed)
+    end
+
+    it "fails when the certificate page does not match the lead" do
+      account = create(:account)
+      lead = ActsAsTenant.with_tenant(account) do
+        pixel = create(:pixel, account: account)
+        create(:lead, account: account, pixel: pixel,
+                      landing_page_url: "https://solar-savings.example.com/quote")
+      end
+      payload = MockData.provider("trustedform").fetch("L-1001")
+                      .merge("page_url" => "https://other.example.com/quote")
+
+      outcome = described_class.new(lead: lead, payload: payload).call
+
+      expect(outcome.outcome).to eq(:failed)
+    end
+
+    it "fails when the certificate has no consent language" do
+      payload = MockData.provider("trustedform").fetch("L-1001")
+                      .merge("consent_language_present" => false)
+
+      outcome = described_class.new(lead: nil, payload: payload).call
+
+      expect(outcome.outcome).to eq(:failed)
     end
   end
 
@@ -104,6 +135,16 @@ RSpec.describe "Layer evaluators" do
 
     it "warns when both providers say undeliverable" do
       expect_outcome(described_class, "email_validation", "L-1008", :warning)
+    end
+
+    it "warns on a high fraud score" do
+      payload = MockData.provider("email_validation").fetch("L-1001").deep_dup
+      payload["providers"]["zerobounce"]["fraud_score"] = 85
+
+      outcome = described_class.new(lead: nil, payload: payload).call
+
+      expect(outcome.outcome).to eq(:warning)
+      expect(outcome.detail).to include("85")
     end
   end
 

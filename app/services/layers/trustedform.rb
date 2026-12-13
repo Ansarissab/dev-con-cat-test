@@ -15,6 +15,14 @@ module Layers
         return Outcome.failed("TrustedForm certificate expired.", payload)
       end
 
+      if status == "verified" && page_mismatch?
+        return Outcome.failed("TrustedForm certificate page does not match the lead.", payload)
+      end
+
+      if status == "verified" && payload["consent_language_present"] == false
+        return Outcome.failed("TrustedForm certificate has no consent language.", payload)
+      end
+
       case status
       when "verified"
         Outcome.passed("TrustedForm certificate verified.", payload)
@@ -45,6 +53,19 @@ module Layers
       Time.zone.parse(payload["expires_at"].to_s) < Time.current
     rescue ArgumentError
       false
+    end
+
+    def page_mismatch?
+      return false if payload["page_url"].blank? || lead&.landing_page_url.blank?
+
+      normalize(payload["page_url"]) != normalize(lead.landing_page_url)
+    end
+
+    def normalize(url)
+      uri = URI.parse(url.to_s)
+      [ uri.host, uri.path.chomp("/") ].compact.join
+    rescue URI::InvalidURIError
+      url.to_s
     end
   end
 end

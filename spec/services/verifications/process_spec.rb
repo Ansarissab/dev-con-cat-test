@@ -8,8 +8,14 @@ RSpec.describe Verifications::Process do
   include_context "with tenant"
 
 
-  let(:lead) { create(:lead, account: account, pixel: pixel, external_id: external_id) }
   let(:external_id) { "L-1001" }
+  let(:landing_page_url) do
+    MockData.lead_profile(external_id)&.fetch("landing_page_url") || "https://example.com/quote"
+  end
+  let(:lead) do
+    create(:lead, account: account, pixel: pixel, external_id: external_id,
+                  landing_page_url: landing_page_url)
+  end
 
   before do
     %w[anura trustedform dnc duplicate_detection].each do |key|

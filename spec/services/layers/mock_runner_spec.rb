@@ -8,7 +8,10 @@ RSpec.describe Layers::MockRunner do
   include_context "with tenant"
 
 
-  let(:lead) { create(:lead, account: account, pixel: pixel, external_id: "L-1001") }
+  let(:lead) do
+    create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                  landing_page_url: MockData.lead_profile("L-1001").fetch("landing_page_url"))
+  end
 
   before do
     anura = create(:layer, key: "anura")
@@ -44,6 +47,7 @@ RSpec.describe Layers::MockRunner do
     let(:shared_email) { "prior@example.com" }
     let(:lead) do
       create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                    landing_page_url: MockData.lead_profile("L-1001").fetch("landing_page_url"),
                     phone: shared_phone, email: shared_email)
     end
 
@@ -84,6 +88,7 @@ RSpec.describe Layers::MockRunner do
     let(:shared_email) { "later@example.com" }
     let(:lead) do
       create(:lead, account: account, pixel: pixel, external_id: "L-1001",
+                    landing_page_url: MockData.lead_profile("L-1001").fetch("landing_page_url"),
                     phone: shared_phone, email: shared_email)
     end
 
