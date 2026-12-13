@@ -28,6 +28,38 @@ RSpec.describe "Pixel visits", type: :request do
     expect(response.parsed_body.dig("error", "code")).to eq("not_found")
   end
 
+  it "rejects an inactive pixel" do
+    inactive = create(:pixel, account: account, active: false)
+
+    post "/pixel/visit",
+         params: { pixel_id: inactive.public_id, session_id: "sess_1" },
+         headers: { "Origin" => "https://example.com" },
+         as: :json
+
+    expect(response).to have_http_status(:forbidden)
+    expect(response.parsed_body.dig("error", "code")).to eq("forbidden")
+  end
+
+  it "rejects a session id reused on another pixel" do
+    other_account = create(:account)
+    other_pixel = ActsAsTenant.with_tenant(other_account) do
+      create(:pixel, account: other_account, allowed_domains: [ "example.com" ])
+    end
+
+    post "/pixel/visit",
+         params: { pixel_id: pixel.public_id, session_id: "shared_session" },
+         headers: { "Origin" => "https://example.com" },
+         as: :json
+
+    post "/pixel/visit",
+         params: { pixel_id: other_pixel.public_id, session_id: "shared_session" },
+         headers: { "Origin" => "https://example.com" },
+         as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body.dig("error", "details")).to include("Session has already been taken")
+  end
+
   it "rejects a foreign origin" do
     post "/pixel/visit",
          params: { pixel_id: pixel.public_id, session_id: "sess_1" },

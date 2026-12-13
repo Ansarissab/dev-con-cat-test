@@ -80,6 +80,12 @@ RSpec.describe "Layer evaluators" do
       expect(outcome.outcome).to eq(:failed)
     end
 
+    it "ignores an unparseable expiry date" do
+      outcome = evaluate(described_class, "trustedform", "L-1001", { "expires_at" => "not-a-date" })
+
+      expect(outcome.outcome).to eq(:passed)
+    end
+
     it "fails when the certificate has no consent language" do
       payload = MockData.provider("trustedform").fetch("L-1001")
                       .merge("consent_language_present" => false)

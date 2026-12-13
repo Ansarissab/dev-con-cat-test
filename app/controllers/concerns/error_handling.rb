@@ -6,6 +6,7 @@ module ErrorHandling
   included do
     rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
     rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
+    rescue_from ActiveRecord::RecordNotUnique, with: :render_conflict
     rescue_from ActionController::ParameterMissing, with: :render_bad_request
     rescue_from Pundit::NotAuthorizedError, with: :render_forbidden
   end
@@ -19,6 +20,10 @@ module ErrorHandling
   def render_unprocessable(exception)
     render_error(:unprocessable_content, "Validation failed.", exception,
                  details: exception.record.errors.full_messages)
+  end
+
+  def render_conflict(exception)
+    render_error(:conflict, "That record already exists.", exception)
   end
 
   def render_bad_request(exception)

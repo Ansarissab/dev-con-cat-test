@@ -71,14 +71,21 @@ class MockDataSeeder
         company_name: attrs.fetch("company_name"),
         plan: attrs.fetch("plan"),
         status: attrs.fetch("status"),
-        monthly_credit_allowance: attrs.fetch("monthly_credit_allowance"),
-        credits_used_this_cycle: attrs.fetch("credits_used_this_cycle"),
-        credits_remaining: attrs.fetch("credits_remaining"),
-        avg_daily_burn: attrs.fetch("avg_daily_burn"),
         cycle_start: attrs.fetch("cycle_start"),
         cycle_end: attrs.fetch("cycle_end"),
         billing_contact: attrs["billing_contact"]
       )
+
+      unless account.persisted? &&
+             CreditTransaction.unscoped.where(account_id: account.id).exists?
+        account.assign_attributes(
+          monthly_credit_allowance: attrs.fetch("monthly_credit_allowance"),
+          credits_used_this_cycle: attrs.fetch("credits_used_this_cycle"),
+          credits_remaining: attrs.fetch("credits_remaining"),
+          avg_daily_burn: attrs.fetch("avg_daily_burn")
+        )
+      end
+
       account.save!
 
       ActsAsTenant.with_tenant(account) do

@@ -105,6 +105,23 @@ RSpec.describe Layers::MockRunner do
     end
   end
 
+  context "with a visit but no VPN provider data" do
+    let(:visit) { create(:visit, account: account, pixel: pixel) }
+    let(:lead) do
+      create(:lead, account: account, pixel: pixel, visit: visit, external_id: nil,
+                    email: "unknown@example.com", phone: "+19999999999")
+    end
+
+    before do
+      vpn = create(:layer, key: "vpn_proxy")
+      create(:account_layer, account: account, layer: vpn)
+    end
+
+    it "does not pass VPN just because the visit exists" do
+      expect(results["vpn_proxy"].state).to eq(:unavailable)
+    end
+  end
+
   context "with no matching profile, no consent and no certificate" do
     let(:lead) do
       create(:lead, account: account, pixel: pixel, external_id: nil,

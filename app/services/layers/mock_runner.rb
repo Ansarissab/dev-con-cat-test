@@ -74,6 +74,7 @@ module Layers
 
     def vpn_payload
       payload = MockData.provider("vpn_proxy")[MockData.lead_key(lead)] || {}
+      return {} if payload.empty?
       return payload unless lead.visit && lead.ip_address.present?
 
       payload.merge(

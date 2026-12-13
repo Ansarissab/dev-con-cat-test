@@ -32,6 +32,19 @@ RSpec.describe MockDataSeeder do
     expect(ActsAsTenant.with_tenant(account) { account.layers.active.count }).to eq(5)
   end
 
+  it "does not reset credit balances once the ledger has entries" do
+    account = Account.find_by!(external_id: "acct_solarpro")
+
+    ActsAsTenant.with_tenant(account) do
+      account.update!(credits_remaining: 123)
+      create(:credit_transaction, account: account, amount: -1, balance_after: 123)
+    end
+
+    described_class.call
+
+    expect(account.reload.credits_remaining).to eq(123)
+  end
+
   it "seeds the low-credit account with fewer layers" do
     account = Account.find_by!(external_id: "acct_autoinsure")
 

@@ -18,7 +18,7 @@ class Lead < ApplicationRecord
   has_many :verifications, dependent: :destroy
   has_many :activities, dependent: :destroy
   has_many :credit_transactions, dependent: :nullify
-  has_one :consent_certificate, dependent: :destroy
+  has_many :consent_certificates, dependent: :destroy
 
   include NormalizesPhone
 

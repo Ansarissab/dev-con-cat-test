@@ -17,6 +17,7 @@ module Pixels
       end
 
       return render_error(:not_found, "Pixel not found.") unless @pixel
+      return render_error(:forbidden, "Pixel is inactive.") unless @pixel.active?
 
       ActsAsTenant.current_tenant = @pixel.account
     end

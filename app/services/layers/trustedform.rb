@@ -50,7 +50,8 @@ module Layers
     def expired?
       return false if payload["expires_at"].blank?
 
-      Time.zone.parse(payload["expires_at"].to_s) < Time.current
+      expires_at = Time.zone.parse(payload["expires_at"].to_s)
+      expires_at.present? && expires_at < Time.current
     rescue ArgumentError
       false
     end
