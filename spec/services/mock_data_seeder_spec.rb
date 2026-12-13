@@ -26,6 +26,12 @@ RSpec.describe MockDataSeeder do
     end
   end
 
+  it "scopes the layers association to enabled layers" do
+    account = Account.find_by!(external_id: "acct_autoinsure")
+
+    expect(ActsAsTenant.with_tenant(account) { account.layers.active.count }).to eq(5)
+  end
+
   it "seeds the low-credit account with fewer layers" do
     account = Account.find_by!(external_id: "acct_autoinsure")
 

@@ -13,7 +13,7 @@ class Account < ApplicationRecord
 
   has_many :users, dependent: :destroy
   has_many :account_layers, dependent: :destroy
-  has_many :layers, through: :account_layers
+  has_many :layers, -> { where(account_layers: { enabled: true }) }, through: :account_layers
   has_many :pixels, dependent: :destroy
   has_many :visits, dependent: :destroy
   has_many :crm_records, dependent: :destroy
