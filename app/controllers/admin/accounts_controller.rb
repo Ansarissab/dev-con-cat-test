@@ -23,6 +23,7 @@ module Admin
       @pixels = @account.pixels.order(:name).to_a
       @verifications = @account.verifications.includes(:lead).order(created_at: :desc).limit(10).to_a
       @credit_transactions = @account.credit_transactions.order(created_at: :desc).limit(10).to_a
+      @consensus_policy = @account.consensus_policies.active.first
     end
 
     def new

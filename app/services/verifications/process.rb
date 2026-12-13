@@ -33,6 +33,7 @@ module Verifications
 
       decision = Consensus::Engine.new(@policy).call(verification.layer_results.reload)
       apply_decision(verification, decision)
+      sync_crm_record(verification)
 
       actual = actual_cost(outcomes)
       settle(verification, estimate, actual)
@@ -136,6 +137,18 @@ module Verifications
                       payload: { verdict: decision.verdict.to_s, score: decision.score.to_s,
                                  reason_codes: decision.reason_codes },
                       initiator: "consensus", result: decision.verdict.to_s)
+    end
+
+    def sync_crm_record(verification)
+      return unless verification.accept?
+
+      CrmRecord.find_or_create_by!(account: @account, external_id: @lead.public_id) do |record|
+        record.first_name = @lead.first_name
+        record.last_name = @lead.last_name
+        record.email = @lead.email
+        record.phone = @lead.phone
+        record.recorded_at = @lead.submitted_at
+      end
     end
 
     def settle(verification, estimate, actual)
