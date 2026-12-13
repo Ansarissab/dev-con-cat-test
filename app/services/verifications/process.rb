@@ -174,8 +174,8 @@ module Verifications
     end
 
     def refund_remaining_charge(verification)
-      charged = verification.credit_transactions.charge.sum(-:amount)
-      refunded = verification.credit_transactions.refund.sum(:amount)
+      charged = verification.credit_transactions.charge.sum(:amount).to_i.abs
+      refunded = verification.credit_transactions.refund.sum(:amount).to_i
       remaining = charged - refunded
       return unless remaining.positive?
 

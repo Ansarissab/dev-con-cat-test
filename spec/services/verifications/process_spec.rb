@@ -92,6 +92,22 @@ RSpec.describe Verifications::Process do
     end
   end
 
+  context "when a layer crashes" do
+    before do
+      allow(Layers::MockRunner).to receive(:new).and_raise(RuntimeError, "boom")
+    end
+
+    it "marks the run failed and refunds the reserved credits" do
+      expect { verification }.to raise_error(RuntimeError, "boom")
+
+      run = Verification.unscoped.order(:id).last
+      expect(run.status).to eq("failed")
+      expect(run.lead.status).to eq("failed")
+      expect(run.credit_transactions.map(&:kind)).to contain_exactly("charge", "refund")
+      expect(account.reload.credits_remaining).to eq(10_000)
+    end
+  end
+
   context "when the account is canceled" do
     before { account.update!(status: :canceled) }
 

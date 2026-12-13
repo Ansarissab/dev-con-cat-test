@@ -17,6 +17,16 @@ RSpec.describe VerificationJob do
     expect(Verifications::Process).not_to have_received(:new)
   end
 
+  it "commits the failure cleanup before raising" do
+    allow(Layers::MockRunner).to receive(:new).and_raise(RuntimeError, "boom")
+
+    expect { described_class.perform_now(lead.id) }.to raise_error(RuntimeError, "boom")
+
+    run = Verification.unscoped.order(:id).last
+    expect(run.status).to eq("failed")
+    expect(run.credit_transactions.map(&:kind)).to contain_exactly("charge", "refund")
+  end
+
   it "runs the processor inside the lead's tenant" do
     captured_tenant = nil
     processor = instance_double(Verifications::Process, call: true)

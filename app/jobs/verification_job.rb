@@ -5,14 +5,21 @@ class VerificationJob < ApplicationJob
 
   def perform(lead_id)
     lead = ActsAsTenant.without_tenant { Lead.find(lead_id) }
+    error = nil
 
     ActsAsTenant.with_tenant(lead.account) do
       lead.with_lock do
         next if active_verification?(lead)
 
-        Verifications::Process.new(lead).call
+        begin
+          Verifications::Process.new(lead).call
+        rescue StandardError => job_error
+          error = job_error
+        end
       end
     end
+
+    raise error if error
   end
 
   private
