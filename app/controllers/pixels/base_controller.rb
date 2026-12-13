@@ -33,13 +33,16 @@ module Pixels
       host = origin_host
       return false if host.blank?
       return true if pixel.allowed_domains.include?(host)
-      return true if Rails.env.development? && %w[localhost 127.0.0.1].include?(host)
+      return true if Rails.env.development? && %w[localhost 127.0.0.1 ::1].include?(host)
 
       false
     end
 
     def origin_host
-      URI.parse(request.origin.presence || request.referer.to_s).host
+      origin = request.origin.presence || request.referer.presence
+      return request.host if origin.blank?
+
+      URI.parse(origin).host
     rescue URI::InvalidURIError
       nil
     end
