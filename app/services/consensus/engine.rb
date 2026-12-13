@@ -48,10 +48,13 @@ module Consensus
       weight = @weights.fetch(layer_key, 0).to_d
 
       if %w[errored unavailable].include?(state)
-        return fail_open_entry(layer_key, weight) if fail_mode(layer_key) == "open"
+        if fail_mode(layer_key) == "open" && !@hard_stops.include?(layer_key)
+          return fail_open_entry(layer_key, weight)
+        end
 
         return { layer_key: layer_key, weight: weight, points: 0.to_d, hard_stop: false,
-                 warning: true, fail_closed: true, reason_codes: [ "fail_closed:#{layer_key}" ] }
+                 warning: true, failed: false, fail_closed: true,
+                 reason_codes: [ "fail_closed:#{layer_key}" ] }
       end
 
       points = points_for(outcome, weight)
@@ -63,7 +66,7 @@ module Consensus
         points: points,
         hard_stop: hard_stop,
         warning: outcome == "warning",
-        failed: outcome == "failed",
+        failed: %w[failed unknown].include?(outcome),
         fail_closed: false,
         reason_codes: reason_codes_for(layer_key, outcome, hard_stop)
       }
@@ -94,6 +97,7 @@ module Consensus
       return [ "hard_stop:#{layer_key}" ] if hard_stop
       return [ "warning:#{layer_key}" ] if outcome == "warning"
       return [ "failed:#{layer_key}" ] if outcome == "failed"
+      return [ "unknown:#{layer_key}" ] if outcome == "unknown"
 
       []
     end

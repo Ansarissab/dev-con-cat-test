@@ -89,6 +89,31 @@ RSpec.describe Consensus::Engine do
     expect(decision.reason_codes).to include("fail_open:enrichment")
   end
 
+  it "keeps a hard-stop layer fail closed even when the policy says open" do
+    policy = instance_double(ConsensusPolicy,
+                             merged_config: ConsensusPolicy::DEFAULT_CONFIG.deep_merge(
+                               "fail_modes" => { "trustedform" => "open" }
+                             ))
+    decision = described_class.new(policy).call([
+      result("anura"),
+      result("trustedform", state: :errored, outcome: :unknown)
+    ])
+
+    expect(decision).to be_review
+    expect(decision.reason_codes).to include("fail_closed:trustedform")
+  end
+
+  it "blocks accept when a layer returns an unknown outcome" do
+    decision = engine.call([
+      result("anura"),
+      result("trustedform"),
+      result("enrichment", outcome: :unknown)
+    ])
+
+    expect(decision).to be_review
+    expect(decision.reason_codes).to include("unknown:enrichment")
+  end
+
   it "ignores layers that are not enabled or not applicable" do
     decision = engine.call([
       result("anura"),
