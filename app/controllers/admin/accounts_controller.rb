@@ -4,8 +4,9 @@ module Admin
   class AccountsController < AuthenticatedController
     def index
       authorize Account
-      @pagy, accounts = pagy(:offset, policy_scope(Account).includes(account_layers: :layer).order(:company_name), limit: 20)
-      @accounts = ActsAsTenant.without_tenant { accounts.to_a }
+      @pagy, @accounts = ActsAsTenant.without_tenant do
+        paginate(policy_scope(Account).includes(account_layers: :layer).order(:company_name))
+      end
       @total_credits = Account.sum(:credits_remaining)
       @past_due_count = Account.past_due.count
       @at_risk_count = Account.where(

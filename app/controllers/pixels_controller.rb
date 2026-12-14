@@ -61,8 +61,7 @@ class PixelsController < AuthenticatedController
   def not_found_message = "Pixel not found."
 
   def load_pixels
-    @pagy, pixels = pagy(:offset, policy_scope(Pixel).includes(:account).order(:name), limit: 20)
-    @pixels = pixels.to_a
+    @pagy, @pixels = paginate(policy_scope(Pixel).includes(:account).order(:name))
   end
 
   def target_account

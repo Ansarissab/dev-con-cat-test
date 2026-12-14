@@ -25,8 +25,7 @@ class LeadsController < AuthenticatedController
   def not_found_message = "Lead not found."
 
   def load_leads
-    @pagy, leads = pagy(:offset, filtered_scope, limit: 20)
-    @leads = leads.to_a
+    @pagy, @leads = paginate(filtered_scope)
     @latest_verifications = Verification.unscoped
                                         .where(lead_id: @leads.map(&:id))
                                         .order(:created_at)

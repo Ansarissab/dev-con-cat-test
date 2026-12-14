@@ -9,11 +9,9 @@ class ActivitiesController < AuthenticatedController
   private
 
   def load_activities
-    @pagy, activities = pagy(
-      :offset,
+    @pagy, @activities = paginate(
       policy_scope(Activity).includes(:account, :lead, :verification).recent,
       limit: 30
     )
-    @activities = activities.to_a
   end
 end

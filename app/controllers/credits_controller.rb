@@ -6,6 +6,6 @@ class CreditsController < AuthenticatedController
     return redirect_to authenticated_root_path unless current_user.account_admin?
 
     @account = current_user.account
-    @pagy, @transactions = pagy(:offset, @account.credit_transactions.recent, limit: 20)
+    @pagy, @transactions = paginate(@account.credit_transactions.recent)
   end
 end

@@ -40,4 +40,9 @@ class ApplicationController < ActionController::Base
     authorize record
     record
   end
+
+  def paginate(scope, limit: 20)
+    pagy, records = pagy(:offset, scope, limit: limit)
+    [ pagy, records.to_a ]
+  end
 end

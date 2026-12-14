@@ -4,7 +4,7 @@ module Admin
   class LayersController < AuthenticatedController
     def index
       authorize Layer
-      @pagy, @layers = pagy(:offset, Layer.order(:name), limit: 20)
+      @pagy, @layers = paginate(Layer.order(:name))
     end
 
     def edit
