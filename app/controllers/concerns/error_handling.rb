@@ -8,6 +8,8 @@ module ErrorHandling
     rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
     rescue_from ActiveRecord::RecordNotUnique, with: :render_conflict
     rescue_from ActionController::ParameterMissing, with: :render_bad_request
+    rescue_from ActionController::BadRequest, with: :render_bad_request
+    rescue_from ActionController::TooManyRequests, with: :render_too_many_requests
     rescue_from Pundit::NotAuthorizedError, with: :render_forbidden
   end
 
@@ -28,6 +30,10 @@ module ErrorHandling
 
   def render_bad_request(exception)
     render_error(:bad_request, exception.message, exception)
+  end
+
+  def render_too_many_requests(exception)
+    render_error(:too_many_requests, "Too many requests. Please slow down.", exception)
   end
 
   def render_forbidden(exception)
