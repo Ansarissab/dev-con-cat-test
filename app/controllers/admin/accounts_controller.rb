@@ -76,6 +76,9 @@ module Admin
 
     private
 
+    def not_found_redirect_path = admin_accounts_path
+    def not_found_message = "Account not found."
+
     def account_params
       params.require(:account).permit(
         :company_name, :external_id, :plan, :status,

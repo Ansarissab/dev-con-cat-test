@@ -29,6 +29,9 @@ class LeadsController < ApplicationController
 
   private
 
+  def not_found_redirect_path = leads_path
+  def not_found_message = "Lead not found."
+
   def load_leads
     @pagy, leads = pagy(:offset, filtered_scope, limit: 20)
     @leads = leads.to_a

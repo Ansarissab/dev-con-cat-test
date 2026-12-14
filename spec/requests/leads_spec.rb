@@ -33,13 +33,23 @@ RSpec.describe "Leads", type: :request do
     expect(response.body).not_to include(foreign.email)
   end
 
-  it "does not show another account's lead" do
+  it "redirects when another account's lead is requested" do
     foreign = create_lead(account_b)
     sign_in user_a
 
     get lead_path(foreign)
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(leads_path)
+    follow_redirect!
+    expect(response.body).to include("Lead not found.")
+  end
+
+  it "redirects when the lead id is invalid" do
+    sign_in user_a
+
+    get lead_path(999_999)
+
+    expect(response).to redirect_to(leads_path)
   end
 
   it "filters pending leads that have no verification yet" do

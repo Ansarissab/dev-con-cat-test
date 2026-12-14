@@ -27,6 +27,9 @@ module Admin
 
     private
 
+    def not_found_redirect_path = admin_layers_path
+    def not_found_message = "Layer not found."
+
     def layer_params
       params.require(:layer).permit(:name, :credit_cost, :active)
     end

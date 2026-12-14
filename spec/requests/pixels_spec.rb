@@ -35,13 +35,15 @@ RSpec.describe "Pixels", type: :request do
     expect(response.body).to include("data-endpoint")
   end
 
-  it "hides another account's pixel" do
+  it "redirects when another account's pixel is requested" do
     foreign = create_pixel(account_b)
     sign_in admin_a
 
     get pixel_path(foreign)
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(pixels_path)
+    follow_redirect!
+    expect(response.body).to include("Pixel not found.")
   end
 
   it "lets an account admin create a pixel" do
@@ -120,13 +122,13 @@ RSpec.describe "Pixels", type: :request do
     expect(response).to have_http_status(:redirect)
   end
 
-  it "hides the edit page for another account's pixel" do
+  it "redirects the edit page for another account's pixel" do
     foreign = create_pixel(account_b)
     sign_in admin_a
 
     get edit_pixel_path(foreign)
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(pixels_path)
   end
 
   it "lets a super admin list every pixel" do

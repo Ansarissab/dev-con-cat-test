@@ -28,13 +28,13 @@ RSpec.describe "Consent certificates", type: :request do
     expect(response.body).to include(certificate.serial_number)
   end
 
-  it "hides a certificate from another account" do
+  it "redirects a certificate from another account" do
     certificate = create_certificate(account_b)
     sign_in user_a
 
     get consent_certificate_path(certificate)
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(leads_path)
   end
 
   it "shows any certificate to a super admin" do
