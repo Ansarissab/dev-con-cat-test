@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class PixelsController < ApplicationController
-  before_action :authenticate_user!
-
+class PixelsController < AuthenticatedController
   def index
     authorize Pixel
     as_super_admin { load_pixels }

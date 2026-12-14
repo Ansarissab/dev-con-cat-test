@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class DashboardController < ApplicationController
-  before_action :authenticate_user!
-
+class DashboardController < AuthenticatedController
   def index
     return redirect_to admin_accounts_path if current_user.super_admin?
 

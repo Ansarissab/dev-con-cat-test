@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class AccountsController < ApplicationController
-    before_action :authenticate_user!
-
+  class AccountsController < AuthenticatedController
     def index
       authorize Account
       @pagy, accounts = pagy(:offset, policy_scope(Account).includes(account_layers: :layer).order(:company_name), limit: 20)

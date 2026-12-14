@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class ConsentCertificatesController < ApplicationController
-  before_action :authenticate_user!
-
+class ConsentCertificatesController < AuthenticatedController
   def show
     @certificate = find_authorized(ConsentCertificate)
     ActsAsTenant.current_tenant = @certificate.account

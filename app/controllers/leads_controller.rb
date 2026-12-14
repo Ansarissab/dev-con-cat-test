@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class LeadsController < ApplicationController
-  before_action :authenticate_user!
-
+class LeadsController < AuthenticatedController
   def index
     authorize Lead
     as_super_admin { load_leads }

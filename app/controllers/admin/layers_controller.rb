@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module Admin
-  class LayersController < ApplicationController
-    before_action :authenticate_user!
-
+  class LayersController < AuthenticatedController
     def index
       authorize Layer
       @pagy, @layers = pagy(:offset, Layer.order(:name), limit: 20)

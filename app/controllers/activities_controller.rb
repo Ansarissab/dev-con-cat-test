@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class ActivitiesController < ApplicationController
-  before_action :authenticate_user!
-
+class ActivitiesController < AuthenticatedController
   def index
     authorize Activity
     as_super_admin { load_activities }
