@@ -22,7 +22,8 @@ and `SOLUTION.md` explains the design and the trade-offs.
 
 Run the app first (see below), then open <http://localhost:3000>. Fill in the
 form and submit. The pixel sends the lead to the Rails app, and the panel on the
-right shows the real layer results as they finish. Guests land on this page.
+right shows the real layer results as they finish. It rotates through the mock
+profiles, so each submission shows a different case. Guests land on this page.
 Sign in to use the CRM, pixels, credits and the super-admin pages.
 
 ```
@@ -36,9 +37,13 @@ examples/
 ASSIGNMENT.md          # the brief (read first)
 EVALUATION.md          # how we grade (open on purpose)
 README.md              # this file
+SOLUTION.md            # design notes and trade-offs
+app/                   # the Rails application
+db/                    # migrations, schema, seeds
+spec/                  # RSpec suite
 docs/                  # provider specs, data contracts, pixel spec, design Qs
-mock-data/             # leads, accounts, users, CRM, and 8 provider fixtures
-examples/              # pixel snippet + demoable landing page
+mock-data/             # leads, accounts, users, CRM, and provider fixtures
+examples/              # original pixel snippet + landing page
 ```
 
 ## Timebox
@@ -98,4 +103,5 @@ Run the checks with:
 bundle exec rspec
 bin/rubocop
 bin/brakeman
+bin/bundler-audit
 ```
