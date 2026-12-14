@@ -30,11 +30,9 @@ class MockDataSeeder
   end
 
   def initialize
-    mock_path = Rails.root.join("mock-data")
-    @accounts_data = JSON.parse(File.read(mock_path.join("accounts.json")))
-    @users_data = JSON.parse(File.read(mock_path.join("users.json")))
-    @leads_data = JSON.parse(File.read(mock_path.join("leads.json")))
-    @crm_data = JSON.parse(File.read(mock_path.join("buyers_crm.json")))
+    @accounts_data = MockData.json("accounts.json")
+    @users_data = MockData.json("users.json")
+    @crm_data = MockData.json("buyers_crm.json")
   end
 
   def call
@@ -161,7 +159,7 @@ class MockDataSeeder
   end
 
   def seed_leads
-    @leads_data.fetch("leads").each do |attrs|
+    MockData.leads.each do |attrs|
       account = @accounts.fetch(attrs.fetch("account_id"))
 
       ActsAsTenant.with_tenant(account) do

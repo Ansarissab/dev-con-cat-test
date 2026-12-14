@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
-module NormalizesPhone
+module NormalizesContact
   extend ActiveSupport::Concern
 
   included do
-    normalizes :phone, with: ->(phone) { NormalizesPhone.call(phone) }
+    normalizes :email, with: ->(email) { email.strip.downcase }
+    normalizes :phone, with: ->(phone) { NormalizesContact.normalize_phone(phone) }
   end
 
-  def self.call(value)
+  def self.normalize_phone(value)
     digits = value.to_s.gsub(/\D/, "")
     return nil if digits.empty?
 
