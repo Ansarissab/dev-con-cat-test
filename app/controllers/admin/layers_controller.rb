@@ -10,13 +10,11 @@ module Admin
     end
 
     def edit
-      @layer = Layer.find(params[:id])
-      authorize @layer
+      @layer = find_authorized(Layer)
     end
 
     def update
-      @layer = Layer.find(params[:id])
-      authorize @layer
+      @layer = find_authorized(Layer)
 
       if @layer.update(layer_params)
         redirect_to admin_layers_path, notice: "Layer updated."

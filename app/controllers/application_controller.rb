@@ -28,4 +28,16 @@ class ApplicationController < ActionController::Base
   def user_not_authorized
     redirect_back fallback_location: root_path, alert: "You are not allowed to do that."
   end
+
+  def as_super_admin(&block)
+    return yield unless current_user&.super_admin?
+
+    ActsAsTenant.without_tenant(&block)
+  end
+
+  def find_authorized(scope, id = params[:id])
+    record = policy_scope(scope).find(id)
+    authorize record
+    record
+  end
 end

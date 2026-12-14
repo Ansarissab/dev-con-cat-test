@@ -5,17 +5,11 @@ class LeadsController < ApplicationController
 
   def index
     authorize Lead
-
-    if current_user.super_admin?
-      ActsAsTenant.without_tenant { load_leads }
-    else
-      load_leads
-    end
+    as_super_admin { load_leads }
   end
 
   def show
-    @lead = policy_scope(Lead).find(params[:id])
-    authorize @lead
+    @lead = find_authorized(Lead)
     ActsAsTenant.current_tenant = @lead.account
 
     @verification = @lead.latest_verification

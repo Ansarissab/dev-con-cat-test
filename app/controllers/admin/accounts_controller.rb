@@ -10,13 +10,15 @@ module Admin
       @accounts = ActsAsTenant.without_tenant { accounts.to_a }
       @total_credits = Account.sum(:credits_remaining)
       @past_due_count = Account.past_due.count
-      @at_risk_count = Account.all.count(&:at_risk?)
+      @at_risk_count = Account.where(
+        "status = :past_due OR credits_remaining <= avg_daily_burn",
+        past_due: Account.statuses[:past_due]
+      ).count
       @hold_counts = Verification.unscoped.on_hold.group(:account_id).count
     end
 
     def show
-      @account = policy_scope(Account).find(params[:id])
-      authorize @account
+      @account = find_authorized(Account)
       ActsAsTenant.current_tenant = @account
 
       @users = @account.users.order(:name).to_a
@@ -49,16 +51,14 @@ module Admin
     end
 
     def edit
-      @account = policy_scope(Account).find(params[:id])
-      authorize @account
+      @account = find_authorized(Account)
       ActsAsTenant.current_tenant = @account
       @layers = Layer.active.order(:name)
       @selected_layer_ids = @account.account_layers.enabled.pluck(:layer_id)
     end
 
     def update
-      @account = policy_scope(Account).find(params[:id])
-      authorize @account
+      @account = find_authorized(Account)
       ActsAsTenant.current_tenant = @account
 
       previous_balance = @account.credits_remaining

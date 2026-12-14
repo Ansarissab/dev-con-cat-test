@@ -4,8 +4,7 @@ class ConsentCertificatesController < ApplicationController
   before_action :authenticate_user!
 
   def show
-    @certificate = policy_scope(ConsentCertificate).find(params[:id])
-    authorize @certificate
+    @certificate = find_authorized(ConsentCertificate)
     ActsAsTenant.current_tenant = @certificate.account
   end
 

@@ -5,12 +5,7 @@ class ActivitiesController < ApplicationController
 
   def index
     authorize Activity
-
-    if current_user.super_admin?
-      ActsAsTenant.without_tenant { load_activities }
-    else
-      load_activities
-    end
+    as_super_admin { load_activities }
   end
 
   private

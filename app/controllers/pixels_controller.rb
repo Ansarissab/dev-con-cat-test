@@ -5,17 +5,11 @@ class PixelsController < ApplicationController
 
   def index
     authorize Pixel
-
-    if current_user.super_admin?
-      ActsAsTenant.without_tenant { load_pixels }
-    else
-      load_pixels
-    end
+    as_super_admin { load_pixels }
   end
 
   def show
-    @pixel = policy_scope(Pixel).find(params[:id])
-    authorize @pixel
+    @pixel = find_authorized(Pixel)
     ActsAsTenant.current_tenant = @pixel.account
     @lead_count = @pixel.leads.count
     @recent_leads = @pixel.leads.order(created_at: :desc).limit(5)
@@ -45,15 +39,13 @@ class PixelsController < ApplicationController
   end
 
   def edit
-    @pixel = policy_scope(Pixel).find(params[:id])
-    authorize @pixel
+    @pixel = find_authorized(Pixel)
     ActsAsTenant.current_tenant = @pixel.account
     prepare_layer_options(@pixel)
   end
 
   def update
-    @pixel = policy_scope(Pixel).find(params[:id])
-    authorize @pixel
+    @pixel = find_authorized(Pixel)
     ActsAsTenant.current_tenant = @pixel.account
 
     if @pixel.update(pixel_params)
