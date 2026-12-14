@@ -9,13 +9,9 @@ RSpec.describe "Pixels", type: :request do
   let(:member_a) { create(:user, account: account_a) }
   let(:super_admin) { create(:user, :super_admin) }
 
-  def create_pixel(account, name: "Pixel")
-    ActsAsTenant.with_tenant(account) { create(:pixel, account: account, name: name) }
-  end
-
   it "lists the account's pixels" do
-    own = create_pixel(account_a)
-    foreign = create_pixel(account_b)
+    own = create_pixel_for(account_a)
+    foreign = create_pixel_for(account_b)
     sign_in admin_a
 
     get pixels_path
@@ -25,7 +21,7 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "shows the snippet on the pixel page" do
-    pixel = create_pixel(account_a)
+    pixel = create_pixel_for(account_a)
     sign_in member_a
 
     get pixel_path(pixel)
@@ -36,7 +32,7 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "redirects when another account's pixel is requested" do
-    foreign = create_pixel(account_b)
+    foreign = create_pixel_for(account_b)
     sign_in admin_a
 
     get pixel_path(foreign)
@@ -99,7 +95,7 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "lets an account admin update a pixel" do
-    pixel = create_pixel(account_a)
+    pixel = create_pixel_for(account_a)
     sign_in admin_a
 
     patch pixel_path(pixel),
@@ -114,7 +110,7 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "forbids a member from editing a pixel" do
-    pixel = create_pixel(account_a)
+    pixel = create_pixel_for(account_a)
     sign_in member_a
 
     get edit_pixel_path(pixel)
@@ -123,7 +119,7 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "redirects the edit page for another account's pixel" do
-    foreign = create_pixel(account_b)
+    foreign = create_pixel_for(account_b)
     sign_in admin_a
 
     get edit_pixel_path(foreign)
@@ -132,8 +128,8 @@ RSpec.describe "Pixels", type: :request do
   end
 
   it "lets a super admin list every pixel" do
-    pixel_a = create_pixel(account_a)
-    pixel_b = create_pixel(account_b)
+    pixel_a = create_pixel_for(account_a)
+    pixel_b = create_pixel_for(account_b)
     sign_in super_admin
 
     get pixels_path

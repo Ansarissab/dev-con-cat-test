@@ -8,13 +8,6 @@ RSpec.describe "Leads", type: :request do
   let(:user_a) { create(:user, account: account_a) }
   let(:super_admin) { create(:user, :super_admin) }
 
-  def create_lead(account)
-    ActsAsTenant.with_tenant(account) do
-      pixel = create(:pixel, account: account)
-      create(:lead, account: account, pixel: pixel)
-    end
-  end
-
   it "requires sign in" do
     get leads_path
 
@@ -22,8 +15,8 @@ RSpec.describe "Leads", type: :request do
   end
 
   it "lists only the user's account leads" do
-    own = create_lead(account_a)
-    foreign = create_lead(account_b)
+    own = create_lead_for(account_a)
+    foreign = create_lead_for(account_b)
     sign_in user_a
 
     get leads_path
@@ -34,7 +27,7 @@ RSpec.describe "Leads", type: :request do
   end
 
   it "redirects when another account's lead is requested" do
-    foreign = create_lead(account_b)
+    foreign = create_lead_for(account_b)
     sign_in user_a
 
     get lead_path(foreign)
@@ -53,7 +46,7 @@ RSpec.describe "Leads", type: :request do
   end
 
   it "filters pending leads that have no verification yet" do
-    lead = create_lead(account_a)
+    lead = create_lead_for(account_a)
     sign_in user_a
 
     get leads_path(verdict: "pending")
@@ -62,8 +55,8 @@ RSpec.describe "Leads", type: :request do
   end
 
   it "filters by a stored verdict" do
-    accepted = create_lead(account_a)
-    rejected = create_lead(account_a)
+    accepted = create_lead_for(account_a)
+    rejected = create_lead_for(account_a)
     ActsAsTenant.with_tenant(account_a) do
       create(:verification, lead: accepted, verdict: :accept)
       create(:verification, lead: rejected, verdict: :reject)
@@ -105,8 +98,8 @@ RSpec.describe "Leads", type: :request do
   end
 
   it "lets a super admin see every account" do
-    lead_a = create_lead(account_a)
-    lead_b = create_lead(account_b)
+    lead_a = create_lead_for(account_a)
+    lead_b = create_lead_for(account_b)
     sign_in super_admin
 
     get leads_path

@@ -9,17 +9,8 @@ RSpec.describe "Consent certificates", type: :request do
   let(:user_b) { create(:user, account: account_b) }
   let(:super_admin) { create(:user, :super_admin) }
 
-  def create_certificate(account)
-    ActsAsTenant.with_tenant(account) do
-      pixel = create(:pixel, account: account)
-      lead = create(:lead, account: account, pixel: pixel)
-      verification = create(:verification, lead: lead)
-      create(:consent_certificate, verification: verification)
-    end
-  end
-
   it "shows a certificate inside the account" do
-    certificate = create_certificate(account_a)
+    certificate = create_certificate_for(account_a)
     sign_in user_a
 
     get consent_certificate_path(certificate)
@@ -29,7 +20,7 @@ RSpec.describe "Consent certificates", type: :request do
   end
 
   it "redirects a certificate from another account" do
-    certificate = create_certificate(account_b)
+    certificate = create_certificate_for(account_b)
     sign_in user_a
 
     get consent_certificate_path(certificate)
@@ -38,7 +29,7 @@ RSpec.describe "Consent certificates", type: :request do
   end
 
   it "shows any certificate to a super admin" do
-    certificate = create_certificate(account_b)
+    certificate = create_certificate_for(account_b)
     sign_in super_admin
 
     get consent_certificate_path(certificate)
