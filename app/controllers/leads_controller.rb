@@ -12,7 +12,7 @@ class LeadsController < AuthenticatedController
 
     @verification = @lead.latest_verification
     @certificate = @lead.consent_certificates.order(created_at: :desc).first
-    @layer_results = @verification&.layer_results&.order(:id) || LayerResult.none
+    @layer_results = @verification&.layer_results&.includes(:layer)&.order(:id) || LayerResult.none
     @activities = @lead.activities.recent.limit(50)
     @visit = @lead.visit
     @crm_matches = CrmRecord.where("phone = :phone OR email = :email",

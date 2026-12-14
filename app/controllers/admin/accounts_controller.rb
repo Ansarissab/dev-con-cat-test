@@ -19,6 +19,7 @@ module Admin
     def show
       @account = find_authorized(Account)
       ActsAsTenant.current_tenant = @account
+      @account.account_layers.includes(:layer).load
 
       @users = @account.users.order(:name).to_a
       @pixels = @account.pixels.order(:name).to_a

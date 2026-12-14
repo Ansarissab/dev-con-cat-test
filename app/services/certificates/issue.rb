@@ -64,7 +64,7 @@ module Certificates
           "completed_at" => @verification.completed_at&.iso8601,
           "policy_snapshot" => @verification.policy_snapshot
         },
-        "layers" => @verification.layer_results.order(:id).map do |result|
+        "layers" => @verification.layer_results.includes(:layer).order(:id).map do |result|
           {
             "layer_key" => result.layer_key,
             "layer_name" => result.layer&.name || result.layer_key.humanize,
