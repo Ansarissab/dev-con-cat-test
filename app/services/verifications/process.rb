@@ -6,6 +6,7 @@ module Verifications
       @lead = lead
       @account = lead.account
       @policy = policy || default_policy
+      @cost_calculator = CostCalculator.new(@account)
     end
 
     def call
@@ -23,7 +24,7 @@ module Verifications
 
       return place_on_hold(verification, "account_canceled", "On hold: the account is canceled.") if @account.canceled?
 
-      estimate = estimated_cost
+      estimate = @cost_calculator.estimated
       charge(verification, estimate)
       return verification if verification.reload.on_hold?
 
@@ -35,7 +36,7 @@ module Verifications
       apply_decision(verification, decision)
       sync_crm_record(verification)
 
-      actual = actual_cost(outcomes)
+      actual = @cost_calculator.actual(outcomes)
       settle(verification, estimate, actual)
       settled = true
       Certificates::Issue.new(verification.reload).call
@@ -54,22 +55,6 @@ module Verifications
     def default_policy
       @account.consensus_policies.active.first ||
         @account.consensus_policies.create!(name: "Default", config: {})
-    end
-
-    def estimated_cost
-      cost = @account.account_layers.enabled.includes(:layer).sum { |entry| entry.layer.credit_cost }
-      [ cost, 1 ].max
-    end
-
-    def actual_cost(outcomes)
-      layers = Layer.where(key: outcomes.keys).index_by(&:key)
-      cost = outcomes.sum do |layer_key, outcome|
-        next 0 unless %i[succeeded errored].include?(outcome.state)
-
-        layers.fetch(layer_key, nil)&.credit_cost.to_i
-      end
-
-      [ cost, 1 ].max
     end
 
     def charge(verification, amount)
