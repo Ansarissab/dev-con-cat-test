@@ -109,6 +109,7 @@ module Consensus
     def decide(entries, hard_stops, weight_total, score)
       return :reject if hard_stops.any?
       return :review if weight_total.zero?
+      return :review if entries.any? { |entry| entry[:fail_closed] }
 
       blocking_signal = entries.any? do |entry|
         entry[:failed] || entry[:fail_closed] ||

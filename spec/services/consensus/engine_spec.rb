@@ -79,6 +79,13 @@ RSpec.describe Consensus::Engine do
     expect(decision.reason_codes).to include("fail_closed:trustedform")
   end
 
+  it "never rejects only because a required layer is missing" do
+    decision = engine.call([ result("trustedform", state: :errored, outcome: :unknown) ])
+
+    expect(decision).to be_review
+    expect(decision.score).to eq(0.0)
+  end
+
   it "fails open when an errored layer is configured open" do
     decision = engine.call([
       result("anura"),
